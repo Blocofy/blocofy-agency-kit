@@ -47,7 +47,9 @@ Two routes:
   colour, screenshots). The output feeds analysis — the build is original
   code, copy and assets, and paid templates/themes must be flagged for
   licensing before anything ships. No external skill is required.
-- **Greenfield route**: guided brief — business lines, audience, competitors,
+- **Greenfield route**: guided brief — site kind (corporate presence,
+  catalogue, lead tool, or a mix, and which company sections it needs),
+  the vector logo and brand colours, business lines, audience, competitors,
   page inventory, tone, constraints. Real facts only; unknowns become
   questions, not assumptions.
 Write `brief.md`: sitemap, per-page purpose, references, known real content
@@ -62,10 +64,16 @@ Full procedure, tables and gate: `concept-process.md`. In short:
   art-direction specialist returns the design read and the three dials. Their
   output is input to the board, not the concept itself. No external design
   skill is required.
-- **Direction board:** 2–3 directions the client can see (first screen at
-  real size, signature element drawn, one cheap sample asset each). The
-  client picks in words. A written description is never shown for approval
-  on its own.
+- Read `creative-direction.md` first: where the idea comes from with no
+  reference, the taste pairs, what every direction defines, the bar.
+- **Concept budget:** open the spend gate in this phase, once, for the board
+  and the comp together (`blocofy-media` ground rule 2). Do not plan a
+  concept round around "no new spend".
+- **Direction board and home comp:** a complete static home page for the
+  recommended direction (all scenes, real copy, produced imagery, motion
+  live) plus one or two alternatives as first screen and scene strip. The
+  client picks in words. A first screen alone, or a written description, is
+  never shown for approval.
 - **Coverage matrix:** how the picked concept shows on every surface (header,
   inner page heads, hover, forms, footer, 404, share image, covers).
 - **Capture step (orchestrator's own duty):** translate into
@@ -117,18 +125,23 @@ should be "like" an approved one follows `concept-process.md` → New area.
     NOTES.md.
   - `existing:<handle>` → work in the recorded theme dir (pull that theme
     if missing locally) and push into the work the same way.
-- Load the `blocofy-theme-kit` skill: tokens from DNA → section vocabulary →
-  chrome + aliases → motion pass (consult the GSAP skills when installed,
-  otherwise GSAP's documentation).
+- Load the `blocofy-theme-kit` skill: tokens from DNA → port the approved
+  home comp scene by scene, each with its motion and its real copy and
+  media → chrome + aliases → cross-scene motion pass (consult the GSAP
+  skills when installed, otherwise GSAP's documentation).
 - Verify through preview links of the work (platform SKILL §3), regenerated
   after each push or settings change. Collection detail pages have no
   preview link: check them in `blocofy theme dev`, which serves the draft
   locally.
 - Gate: per-section checklist green on preview (collection detail routes in
-  `theme dev`); zero unknown sections on the draft's page routes.
+  `theme dev`); the home page on the preview matches the approved comp with
+  real copy, real media and motion, and has zero placeholders; zero unknown
+  sections on the draft's page routes.
 
 ## Phase 5 — Content & media
 
+- The home page already carries its real content from Phase 4; this phase
+  covers the inner pages, entries and remaining media.
 - Page documents for the draft instance's own page copies (platform
   pages-documents.md; document-PATCH-alone rule).
 - Real copy from brief sources; migrate existing client content where owned.

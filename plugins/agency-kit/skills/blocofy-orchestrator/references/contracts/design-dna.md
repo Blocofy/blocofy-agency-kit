@@ -66,6 +66,7 @@ lives in `visual_language.families[]`.
     "reduced_motion": "always full-content fallback"
   },
   "sections_sketch": [ { "name": "", "purpose": "", "data": "static|collection:<key>|form:<key>|globals" } ],
+  "scenes": [ { "n": 1, "name": "", "sees": "", "purpose": "", "ground": "light|dark|brand|picture", "family": "", "motion": "what moves, on what trigger", "anchor": false } ],
   "decisions": [
     {
       "date": "YYYY-MM-DD",
@@ -83,7 +84,10 @@ Gate check: no empty string in required fields; `signature_element` concrete;
 improvisation); `visual_language.concept` set; at least one family; every
 family has `style_ref` or `pending board`; `decisions[0]` quotes the client's
 direction pick (on the prototype-first route of `site-build-method`, the pick
-recorded in its sign-off file is quoted here); no `decisions[].rule` is contradicted by another field.
+recorded in its sign-off file is quoted here); no `decisions[].rule` is contradicted by another field;
+`scenes[]` has at least 7 entries for the home page, one or two with
+`anchor: true`, and no three consecutive entries share `ground`
+(`creative-direction.md`).
 
 `dials` are 1–10 (`concept-process.md` step 1 defines each end). They and
 `design_read` are written by Phase 2 from the specialist brief; no external

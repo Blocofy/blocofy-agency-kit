@@ -1,7 +1,14 @@
 # Section definition of done
 
-Run per section before it counts as complete:
+Run per section before it counts as complete. The first three items are
+about craft; a valid but generic section does not pass them.
 
+- [ ] Matches its scene in the approved comp at 1440 and 390 (side-by-side
+      screenshots kept in `.blocofy-build/session/`); differences are listed
+      and intended
+- [ ] Its motion from `scenes[].motion` runs on the preview, and the
+      reduced-motion version reads
+- [ ] Rendered with the page's real copy and media, not the preset
 - [ ] Schema valid (name, category, settings labeled, sensible preset with
       neutral placeholder copy — no client facts)
 - [ ] Every optional setting guarded (`!= blank`); renders cleanly when empty

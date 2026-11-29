@@ -39,7 +39,11 @@ Code.
 - Motion: GSAP 3.13 + ScrollTrigger (CDN) is the kit default. Lenis 1.3.x
   (CDN + official bridge) is loaded only when the DNA has
   `motion.smooth_scroll: true`. `motion.intensity: low` means entrance
-  reveals only (`references/motion-adapter.md`).
+  reveals only (`references/motion-adapter.md`). `low` is chosen only when
+  the client asks for a still site or the brief is utility-first; a
+  corporate presentation site defaults to `medium` with one anchor scene.
+  A single critique finding never removes the motion engine: fix the
+  instance.
 - Fonts: self-hosted woff2, never a third-party font host (a Google Fonts
   tag sends every visitor's IP to a third party before consent). The DNA
   names the faces (`typography.*`); files, `@font-face`, preload and subset
@@ -82,11 +86,19 @@ Code.
    Never base new design work on a pulled platform-default theme.
 1. Copy `<skill-dir>/assets/skeleton/` → `theme/` in the site folder; set
    prefix, fonts, tokens.
-2. Write the section vocabulary from the design DNA's `sections_sketch`, one
-   Liquid file per section, presets filled with neutral placeholder copy.
+2. Port the approved home comp (`.blocofy-build/concept/comp/`) scene by
+   scene: one Liquid file per scene in the DNA's `scenes[]`, with markup,
+   CSS and that scene's motion together. Presets stay neutral
+   (non-negotiable 4); the comp's real copy and media go into the draft page
+   document in the same pass (`blocofy-platform` pages-documents.md), so
+   the preview is never a placeholder page. Sections the comp does not show
+   come from `sections_sketch`.
 3. Chrome: header + footer sections (`areas`) + alias/legacy handling
    (`references/chrome-pattern.md`).
-4. Motion pass last, over working static sections
+4. Motion is ported with each scene, not added afterwards. A final pass
+   covers what spans scenes: smooth scroll, `ScrollTrigger.refresh`,
+   performance. A preview whose DNA has `dials.motion` 6 or more is not
+   shown to anyone while its anchor scene is static
    (`references/motion-adapter.md`; for depth consult the GSAP skills when
    installed, from greensock/gsap-skills: `gsap-scrolltrigger` for pin/scrub,
    `gsap-performance` before shipping; otherwise GSAP's own documentation).

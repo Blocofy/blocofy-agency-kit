@@ -7,7 +7,8 @@ compatibility: Needs the other five kit skills installed beside it, a Blocofy si
 # Blocofy Site Orchestrator
 
 Conducts a full site build. Owns **routing, state and contracts** — carries no
-platform or design knowledge itself (that lives in the specialist skills).
+platform knowledge itself (that lives in the specialist skills). The design
+bar it holds is `references/creative-direction.md`.
 
 ## Terms
 
@@ -89,10 +90,10 @@ contract artifact) → verify exit gate → update STATE.md → report.
 |---|---|---|---|---|
 | 0 | Bootstrap | `bash <skill-dir>/../blocofy-platform/scripts/doctor.sh`; `read_site_dna`, `site_status` (MCP); kit-skill check | STATE.md | doctor OK; DNA read; all six kit skills present |
 | 1 | Brief & discovery | reference URL given → reference recon (`references/reference-recon.md`); else guided brief + research | `brief.md` | sitemap, audience, business lines, references written |
-| 2 | Concept / design DNA | specialist briefs (separate agents, see Terms) → direction board → client pick → coverage matrix → capture step (`references/concept-process.md`) | `concept/directions.html`, `concept/coverage.md`, `design-dna.json` v2 (+ sync summary to server Site DNA) | client picked a direction they saw; coverage matrix complete; contract fields non-empty incl. signature element, `visual_language`, first `decisions[]` |
+| 2 | Concept / design DNA | `references/creative-direction.md` → taste pairs → concept budget → specialist briefs (separate agents, see Terms) → home comp + direction board → client pick → coverage matrix → capture step (`references/concept-process.md`) | `concept/comp/index.html`, `concept/directions.html`, `concept/coverage.md`, `design-dna.json` v2 (+ sync summary to server Site DNA) | client picked a direction after seeing a complete home comp; comp passed the bar in `creative-direction.md`; coverage matrix complete; contract fields non-empty incl. signature element, `visual_language`, first `decisions[]` |
 | 3 | Content model | `blocofy-platform` (binding.md) | `content-model.json` | every planned section's data source resolved (collection/static/global) |
-| 4 | Theme build | `blocofy-theme-kit` (+ the GSAP skills for motion depth, when installed) | theme dir pushed into a **theme work** | per-section checklist green; draft renders in preview |
-| 5 | Content & media | `blocofy-media` + `blocofy-platform` (pages-documents.md) | draft-instance pages + entries + media | zero placeholders; all media on the site's CDN |
+| 4 | Theme build | `blocofy-theme-kit` (+ the GSAP skills for motion depth, when installed) | theme dir pushed into a **theme work** | per-section checklist green; home page on the preview matches the approved comp with real copy, real media and motion |
+| 5 | Content & media | `blocofy-media` + `blocofy-platform` (pages-documents.md) | inner pages + entries + remaining media on the draft instance | zero placeholders; all media on the site's CDN |
 | 6 | QA | `blocofy-qa` | QA report in NOTES.md | page/responsive/reduced-motion sweeps green |
 | 7 | Publish & retro | `blocofy-platform` theme-work approval flow — **a person approves; the agent never publishes** | live site; retro notes | work `published`; post-publish smoke green; lessons promoted |
 
@@ -120,6 +121,8 @@ contract artifact) → verify exit gate → update STATE.md → report.
      generation service: the spend gate in `blocofy-media`, which also says
      what one yes covers (a listed round; a kind of client material).
   A general go-ahead given earlier does not replace these.
+- The first thing a client sees of a new site is a complete home comp, not
+  a first screen (`references/concept-process.md` step 2).
 - A visitor-facing experience (a section, a flow, a form, a new area) is
   shown as scenario + visual draft and picked by the client before it is
   coded. Approval of a written plan is not approval of how it looks.

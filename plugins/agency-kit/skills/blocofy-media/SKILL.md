@@ -39,6 +39,14 @@ prefix tool names differently, so match on the bare name.
    for a yes. The yes covers that list. Cheap trials and final-resolution
    frames are separate lines on it; one yes can cover both when both are
    listed with their cost.
+   **Concept budget.** In Phase 2 the first gate is a budget instead of a
+   list: a credit ceiling for the direction board and the home comp together
+   (name what it is expected to buy: the brand frame, one series of N
+   frames, retries), the model and resolution per kind, and the balance. One
+   yes covers every generation under that ceiling until the direction is
+   picked. Ask for it at the start of Phase 2; never plan a concept around
+   avoiding the question. Report the spend when the comp is shown. Uploading
+   client material still needs its own yes (rule 3).
    Anything beyond the list, or a retry that would pass the approved total,
    goes back through the gate. After the round, append what was spent to
    `.blocofy-build/credits.md`. Batch the approved generations in parallel.
