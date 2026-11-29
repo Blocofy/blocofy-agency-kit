@@ -49,7 +49,9 @@ direction, not one direction among three.
   picture), what moves and on what trigger. No three scenes in a row share a
   layout or a ground.
 - **Anchor scene:** one pinned or scrubbed scene where a list drives a large
-  picture or the device travels.
+  picture or the device travels. On a site the client asked to keep still
+  (`motion.intensity: low`) the same scene is composed still: the list
+  beside the large picture, no pin or scrub.
 - **Second voice in type:** a display or label face with character, at a
   size the taste picks allow.
 - **A tool of the trade** where the brief supports one (finder, calculator,
@@ -77,7 +79,9 @@ below 12 of 16, and nothing with a 0.
 1. First screen is a picture or scene only this brand could have.
 2. The device appears in at least four scenes in different roles.
 3. Scene grounds and layouts change; the page is not one grid repeated.
-4. One anchor scene is scroll-driven and reads without motion too.
+4. One anchor scene is scroll-driven and reads without motion too. At
+   `motion.intensity: low` it is scored as a still scene: 2 when the
+   composition alone carries it.
 5. Every scene has real copy; marked slots only for facts the client owes.
 6. Imagery is one series at display resolution; nothing reused, mirrored or
    recropped.

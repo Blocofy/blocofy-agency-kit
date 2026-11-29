@@ -11,8 +11,9 @@ Without it, each session re-invents the look and the set drifts.
    exploration; the frames that go into the home comp are made at display
    resolution on the model the family will use, because the client judges
    the picture they see. A family the home comp shows is picked with the
-   comp and needs no separate board. For photographic families the directions must differ in
-   setting class and liveliness, not only in subject.
+   comp and needs no separate board. For photographic families the
+   directions must differ in setting class and liveliness, not only in
+   subject.
 2. **Client pick.** The picked sample is saved as the family's `style_ref`
    (the generation tool's identifier). Rejected directions go to
    `decisions[]` with the client's words.

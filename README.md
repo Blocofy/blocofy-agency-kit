@@ -495,7 +495,7 @@ creates the rest during a build.
 ├── .mcp.json           # or your agent's connection file from step 5; never a literal key
 ├── .blocofy-build/     # STATE.md, brief.md, design-dna.json, content-model.json,
 │   │                   # media-registry.json, credits.md, NOTES.md
-│   ├── concept/        # direction board, coverage matrix
+│   ├── concept/        # home comp, direction board, coverage matrix
 │   └── session/        # short-lived preview links, gitignored
 ├── theme/              # blocofy CLI push source
 └── content/            # page documents, media briefs

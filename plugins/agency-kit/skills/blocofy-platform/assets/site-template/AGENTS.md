@@ -19,7 +19,11 @@ This is the site folder of ONE Blocofy site. Do not use it for another site.
   `landing-page-design`, `hallmark`, `tailwind-shadcn-design`,
   `design-to-motion`, `superpowers:brainstorming`,
   `superpowers:writing-plans`, `superpowers:test-driven-development`,
-  `superpowers:subagent-driven-development`. If the person names one, its
+  `superpowers:subagent-driven-development`. One exception: on the
+  prototype-first route `site-build-method` names `brainstorming`,
+  `writing-plans` and `subagent-driven-development` as optional helpers for
+  its own phases 2–4; there they run as that skill says, and nowhere else.
+  If the person names one, its
   output is input to the art-direction brief: the DNA, the person's recorded
   decisions and the kit's motion and accessibility rules win over any value
   it prescribes. The GSAP skills are welcome as API reference.

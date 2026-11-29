@@ -87,7 +87,10 @@ direction pick (on the prototype-first route of `site-build-method`, the pick
 recorded in its sign-off file is quoted here); no `decisions[].rule` is contradicted by another field;
 `scenes[]` has at least 7 entries for the home page, one or two with
 `anchor: true`, and no three consecutive entries share `ground`
-(`creative-direction.md`).
+(`creative-direction.md`). At `motion.intensity: low` the anchor is a still
+scene and its `motion` says so. On the prototype-first route `scenes[]`
+describes the signed-off prototype and the count and ground rules are
+reported, not enforced (`phases.md`).
 
 `dials` are 1–10 (`concept-process.md` step 1 defines each end). They and
 `design_read` are written by Phase 2 from the specialist brief; no external

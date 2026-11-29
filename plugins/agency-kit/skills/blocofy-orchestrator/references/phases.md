@@ -10,8 +10,13 @@ On the prototype-first route the method has already done discovery, concept
 and sign-off. Phases 1–3 here do not repeat them: write `brief.md`,
 `design-dna.json` and `content-model.json` from the method's `capture-map.md`,
 run each phase's gate on the result, and quote the client's pick from the
-method's sign-off file in `decisions[0]`. The direction board is not rebuilt.
-Phases 0 and 4–7 run as written.
+method's sign-off file in `decisions[0]`. The direction board and the home
+comp are not rebuilt: the signed-off prototype is the approved comp. Write
+`scenes[]` from the prototype's home page as it was signed off. The comp
+lines of the Phase 2 gate (the bar score, the `scenes[]` count and ground
+rules) do not reopen a sign-off; note any shortfall in NOTES.md and tell the
+person. Phases 0 and 4–7 run as written, and wherever they say "the approved
+comp" or `.blocofy-build/concept/comp/`, read the signed-off prototype.
 
 ## Phase 0 — Bootstrap
 

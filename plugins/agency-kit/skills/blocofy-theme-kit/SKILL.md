@@ -86,9 +86,10 @@ Code.
    Never base new design work on a pulled platform-default theme.
 1. Copy `<skill-dir>/assets/skeleton/` → `theme/` in the site folder; set
    prefix, fonts, tokens.
-2. Port the approved home comp (`.blocofy-build/concept/comp/`) scene by
-   scene: one Liquid file per scene in the DNA's `scenes[]`, with markup,
-   CSS and that scene's motion together. Presets stay neutral
+2. Port the approved home comp (`.blocofy-build/concept/comp/`; on the
+   prototype-first route, the signed-off prototype) scene by scene: one
+   Liquid file per scene in the DNA's `scenes[]`, with markup, CSS and that
+   scene's motion together. Presets stay neutral
    (non-negotiable 4); the comp's real copy and media go into the draft page
    document in the same pass (`blocofy-platform` pages-documents.md), so
    the preview is never a placeholder page. Sections the comp does not show
@@ -97,9 +98,9 @@ Code.
    (`references/chrome-pattern.md`).
 4. Motion is ported with each scene, not added afterwards. A final pass
    covers what spans scenes: smooth scroll, `ScrollTrigger.refresh`,
-   performance. A preview whose DNA has `dials.motion` 6 or more is not
-   shown to anyone while its anchor scene is static
-   (`references/motion-adapter.md`; for depth consult the GSAP skills when
+   performance. Unless the DNA has `motion.intensity: low`, a preview is
+   not shown to anyone while its anchor scene is static. Recipes:
+   `references/motion-adapter.md` (for depth consult the GSAP skills when
    installed, from greensock/gsap-skills: `gsap-scrolltrigger` for pin/scrub,
    `gsap-performance` before shipping; otherwise GSAP's own documentation).
 5. Push into the theme work (`blocofy theme push <dir> --draft --work <wk_…>`,

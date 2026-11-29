@@ -49,16 +49,18 @@ shown together.
 at `concept/comp/index.html`, served locally and opened live, never shown as
 screenshots only:
 
-- every scene of the home page in `scenes[]` (design-dna contract), in
-  order, at 1440 and 390;
+- every scene of the home page from the merged scene plan (captured as
+  `scenes[]` in step 4), in order, at 1440 and 390;
 - real copy in the site's language from `brief.md`; a fact nobody supplied
   is a visibly marked slot, never invented and never lorem;
 - the produced image world: the brand frame for the first screen and the
   series for at least the two largest picture scenes, at display resolution
   (concept budget, `blocofy-media` ground rule 2);
-- motion running as designed on the kit's motion engine: the entrance, at
-  least one scroll-driven anchor scene (pin or scrub) when `dials.motion`
-  is 6 or more, hover and focus states; reduced-motion and no-JS safe;
+- motion running as designed on the kit's motion engine: the entrance, one
+  scroll-driven anchor scene (pin or scrub), hover and focus states;
+  reduced-motion and no-JS safe. A site the client asked to keep still
+  (`motion.intensity: low`) has entrance reveals only and a still anchor
+  scene (`creative-direction.md` § Bar, item 4);
 - header and footer in the concept's own language, not a stand-in, with the
   real logo.
 
@@ -133,15 +135,17 @@ When the client asks for "something like X, but different" for another area:
    the new area: its own scene or device,
    layout, interaction, mobile behaviour, and at least two discarded
    alternatives with the reason.
-3. Show the plan as a visual draft at the fidelity of the home comp for
-   that scene (real copy, picture, motion). A schematic is used only to
-   measure the picture, never to ask for approval. Ask for a yes on the
-   concept itself. A layout note from the client is a layout note, not
-   approval.
-4. After the yes, build the section with that schematic as placeholder and
-   measure it (ratio, empty area for text, horizon or vanishing point).
-5. Generate the asset to the measured spec, cheapest model first, then
-   measure the real file again.
+3. Lay the scene out with a schematic placeholder and measure it (ratio,
+   empty area for text, horizon or vanishing point). The schematic is for
+   measuring only; it is never shown for approval.
+4. Generate the asset to the measured spec after the spend gate
+   (`blocofy-media` ground rule 2): cheapest model while exploring, the
+   frame the client will see at display resolution. Measure the real file
+   again.
+5. Show the scene as a visual draft at the fidelity of the home comp (real
+   copy, the picture, motion) and ask for a yes on the concept itself. A
+   layout note from the client is a layout note, not approval. The section
+   goes into the theme after the yes.
 
 The approved asset is never mirrored, recropped or varied to fill the new
 area, not even as a temporary placeholder in a preview.
@@ -167,7 +171,9 @@ Gate: no ban in the DNA is contradicted by what is live.
 
 - The home comp exists, runs with motion, has zero unmarked placeholders,
   and scored 12 of 16 or more with no 0 in both the self-review and the
-  independent review (`concept/review.md`).
+  independent review (`concept/review.md`). On the prototype-first route
+  the signed-off prototype stands in for the comp (`phases.md`, When
+  `site-build-method` calls this orchestrator).
 - Client picked a direction after seeing the complete home comp; the pick
   is quoted in `decisions[0]`. A client who says "you choose" still gets the board, with
   one direction marked as recommended, and answers yes or names another.
