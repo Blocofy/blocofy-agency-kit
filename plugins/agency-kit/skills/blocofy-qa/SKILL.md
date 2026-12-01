@@ -58,9 +58,11 @@ Two ways to see a draft; pick by route type.
   route shows live content. Sweep routes by opening each route's own link, not
   by navigating within one.
 - **Expired or revoked link silently renders live content**, so a sweep can
-  come back green on the wrong page. Pass `--expect "<text>"` to
-  `verify-page.mjs` with a string that exists only in the draft; a page
-  whose HTML lacks it fails. Before debugging any "my changes vanished"
+  come back green on the wrong page. Pass an expected text per URL
+  (`<url>::<text>`, or `--expect-file` with a `{url: text}` JSON) that
+  exists only in the draft version of that page; a page whose HTML lacks it
+  fails. One shared `--expect` string usually sits in the header or footer
+  and passes on every route, empty ones too. Before debugging any "my changes vanished"
   report, check the link's age / `list_preview_links`.
 - A link shows the theme **as saved when a link was last created**, not your
   latest push. After any `theme push` or theme-settings change (logo, colors,
@@ -97,14 +99,16 @@ Read `.blocofy-build/design-dna.json` before the sweeps; it says what
 
 - **Page sweep**: for each route, HTTP 200, 0 console errors, 0 uncaught
   exceptions, 0 failed page-resource requests, "unknown section" marker
-  count 0, the `--expect` text present, one full-page screenshot.
+  count 0, the expected text present, main content at least `--min-text` characters
+  (default 200; a page that renders only header and footer fails), one
+  full-page screenshot.
 - **Interaction sweep**: accordions, pinned tabs, forms (fill, then intercept
   the request and assert its fields: `references/playwright-traps.md`; a real
   submission stores a record and sends an e-mail, so it needs the human's
   yes), video play/pause on enter/leave.
 - **Responsive sweep**: 390 / 768 / 1440 screenshots; no horizontal page scroll.
-- `node <skill-dir>/scripts/verify-page.mjs [--expect "<text>"] <url>…` runs
-  the page sweep
+- `node <skill-dir>/scripts/verify-page.mjs [--expect-file f.json] [--min-text N] <url>[::<text>]…`
+  runs the page sweep
   for a list of per-page preview links or `theme dev` local URLs. A URL that
   times out or errors is reported as failed and the sweep goes on; the exit
   code is non-zero when any URL failed.

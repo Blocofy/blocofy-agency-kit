@@ -7,6 +7,14 @@ set -uo pipefail
 fail=0
 say() { printf '%s\n' "$*"; }
 
+# doctor loads .env.local itself, so its pass does not prove the agent that
+# called it has the keys. Say so when the caller's environment had none: an
+# agent started from a desktop app, or from a terminal where .env.local was
+# not loaded, gets 401 from the blocofy MCP server and cannot write.
+if [ -z "${BLOCOFY_API_TOKEN:-}" ]; then
+  say "⚠ BLOCOFY_API_TOKEN was not in the caller's environment. The checks below load .env.local themselves;"
+  say "  your agent still has no keys. Load them in a terminal (set -a; . ./.env.local; set +a) and start the agent from it."
+fi
 if [ -f .env.local ]; then
   set -a; . ./.env.local; set +a
   say "✓ .env.local loaded"
@@ -37,12 +45,44 @@ if [ -n "${BLOCOFY_API_TOKEN:-}" ]; then
     if command -v jq >/dev/null; then
       say "✓ API key belongs to: $(printf '%s' "$json" | jq -r '"\(.site.name // "?") (\(.site.domain // .site.slug // "?")), profile: \(.profile.label // "unprofiled")"')"
       say "  Confirm this is the site you mean (BLOCOFY_URL=${BLOCOFY_URL:-unset})."
+      site_slug=$(printf '%s' "$json" | jq -r '.site.slug // empty')
+      prof=$(printf '%s' "$json" | jq -r '.profile.label // empty')
+      # The kit expects the "theme development" profile (drafts only). A key
+      # that can publish is not an error, but the person should know.
+      case "$prof" in
+        *"Tema geliştirme"*|*"heme development"*|"") ;;
+        *) say "⚠ this key's profile is \"$prof\"; the kit expects \"Tema geliştirme\" (theme development, cannot publish). Keep it only if the person chose it." ;;
+      esac
     else
       say "✓ Admin API reachable (ping 200); install jq to see which site the key belongs to"
     fi
+  elif [ "$code" = "401" ] || [ "$code" = "403" ]; then
+    say "✗ Admin API rejected the key (HTTP $code): the key in .env.local is wrong, revoked or for another site"; fail=1
   else
     say "✗ Admin API check failed (HTTP $code)"; fail=1
   fi
+fi
+
+# MCP address: per site, https://app.blocofy.com/mcp/<slug>. /api/v1/mcp answers 404.
+if [ -n "${site_slug:-}" ]; then
+  want="https://app.blocofy.com/mcp/$site_slug"
+  for f in .mcp.json .github/mcp.json .codex/config.toml .gemini/settings.json \
+           .cursor/mcp.json opencode.json opencode.jsonc .amp/settings.json; do
+    [ -f "$f" ] || continue
+    if grep -q "$want\b" "$f"; then
+      say "✓ $f points at $want"
+    else
+      say "✗ $f does not point at $want (MCP address is per site; __SITE_SLUG__ or /api/v1/mcp must be replaced)"; fail=1
+    fi
+  done
+  mcode=$(curl -s -o /dev/null -m 15 -w '%{http_code}' -X POST "$want" \
+    -H "Authorization: Bearer $BLOCOFY_API_TOKEN" -H 'Content-Type: application/json' \
+    -H 'Accept: application/json, text/event-stream' \
+    -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"doctor","version":"1"}}}') || mcode=000
+  case "$mcode" in
+    2*) say "✓ MCP endpoint answers (HTTP $mcode)" ;;
+    *)  say "✗ MCP endpoint $want answered HTTP $mcode"; fail=1 ;;
+  esac
 fi
 
 # The CLI reads BLOCOFY_TOKEN. If it is unset or differs, the CLI falls back to

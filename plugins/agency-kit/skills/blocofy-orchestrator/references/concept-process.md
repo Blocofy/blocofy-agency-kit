@@ -64,6 +64,14 @@ screenshots only:
 - header and footer in the concept's own language, not a stand-in, with the
   real logo.
 
+The comp is written port-ready, because Phase 4 turns it into Liquid scene
+by scene: colours, type and spacing only through the token names of
+`css-tokens.md`; one file (or one clearly delimited block) per scene;
+business values that a section setting will carry (prices, phone numbers,
+counts) in `data-*` attributes or markup, never computed in JS; no state on
+`body` or `html` that one scene sets and another reads; no seed or sample
+data that is not marked as a slot.
+
 **B. Alternatives (one or two).** For each: the concept in one sentence,
 palette and type rendered with the site language's special letters and an
 uppercase sample (a display face can fail on dotted/dotless capitals), the

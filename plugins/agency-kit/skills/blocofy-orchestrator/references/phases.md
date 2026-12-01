@@ -57,6 +57,11 @@ Two routes:
   the vector logo and brand colours, business lines, audience, competitors,
   page inventory, tone, constraints. Real facts only; unknowns become
   questions, not assumptions.
+If the client has no usable identity (no vector logo, no settled colours),
+creating one is a separate engagement: record `identity: pending` in
+STATE.md, say so to the person, and Phase 2 waits until the approved
+identity files are in the site folder. The concept is never drawn around a
+placeholder logo.
 Write `brief.md`: sitemap, per-page purpose, references, known real content
 sources (existing site to migrate? client assets?).
 

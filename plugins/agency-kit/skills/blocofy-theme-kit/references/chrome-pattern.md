@@ -18,7 +18,10 @@ partial fallback below.
    `POST /themes/{id}/chrome {area, type, settings, blocks, position: 0}`
    (the MCP tool appends — order is not guaranteed; prefer REST).
    To change it later, `PATCH …/chrome/{group}/{sectionId}` instead of
-   prepending a copy.
+   prepending a copy (verified 2026-11-30). Every block in the body needs a
+   stable, unique `id`; a block without one is refused. Keep the chrome
+   body in a committed file (e.g. `.blocofy-build/theme-src/data/chrome.py`)
+   so the ids survive the next change.
 4. **Dedupe guard in the layout** (inherited entries and older prepend-to-update
    habits leave duplicates; keep it harmless):
 

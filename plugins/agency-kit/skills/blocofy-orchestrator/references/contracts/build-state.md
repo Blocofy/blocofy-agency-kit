@@ -29,10 +29,26 @@ updated: YYYY-MM-DD HH:MM
 ## Open items
 - …
 
+## Live
+- Live theme: <handle> (published YYYY-MM-DD, work wk_…)
+- Build entry point: .blocofy-build/theme-src/build   ← the one command that regenerates theme/ and page documents
+
+## Works
+| Work | Theme | Started | Purpose | Status |
+|---|---|---|---|---|
+| wk_… | <handle> | YYYY-MM-DD | … | open | approval requested | published | abandoned |
+
+## Log
+- YYYY-MM-DD: <what changed, where, who approved>
+
 ## Session cache pointers (gitignored files, informational)
 - preview links: .blocofy-build/session/ (check each link's expiry before trusting it)
 ```
 
-Rules: statuses only move forward via gate checks; "done" requires the gate
+Rules: bump `updated:` on every write. After launch, every change (a fix,
+a new page, a price update) gets a Works row when it needs a theme work and
+a Log line either way; STATE.md is how the next person or agent finds out
+what is live. Past ~150 lines, move finished Works rows and old Log lines to
+`.blocofy-build/STATE-archive.md` and keep a pointer. Statuses only move forward via gate checks; "done" requires the gate
 note to name its evidence (date + what was verified). Reopening a phase
 demotes every later phase to pending.

@@ -33,7 +33,7 @@ appearance, sections), small fixes included.
 
 | Situation | Do |
 |---|---|
-| Any theme change | 1. `list_theme_works` (MCP). 2. Resume a matching open work (`resume_theme_work`) or start one (`start_theme_work` with an idempotency key, or `blocofy theme work start` when the files will be pushed with the CLI: the work belongs to the credential that starts it); never pick a work by name. 3. Write into the work: MCP write tools, or `blocofy theme push <dir> --draft --work <wk_…>`. 4. Give the user the work's preview link (`POST /api/v1/theme-work/{handle}/preview-links`). 5. `request_publish_approval` (MCP) or `blocofy theme work request-approval <wk_…> --open --wait`; give the user the approval link. 6. Say "live" only after the work is `published`. |
+| Any theme change | 1. `list_theme_works` (MCP). 2. Resume a matching open work (`resume_theme_work`) or start one (`start_theme_work` with an idempotency key, or `blocofy theme work start` when the files will be pushed with the CLI: the work belongs to the credential that starts it, so decide the write channel **before** starting); never pick a work by name. 3. Write into the work: MCP write tools, `blocofy theme push <dir> --draft --work <wk_…>` (only for a work the CLI started), or `python3 <skill-dir>/scripts/push-rest.py <work theme>` (a work started over MCP; the CLI push is refused there, seen 2026-11-30). 4. Give the user the work's preview link (`POST /api/v1/theme-work/{handle}/preview-links`). 5. Publish every page of the work's theme: `python3 <skill-dir>/scripts/work-pages.py <work theme> --publish` must end clean (a page left draft goes live empty). 6. `request_publish_approval` (MCP) or `blocofy theme work request-approval <wk_…> --open --wait`; give the user the approval link. 7. Say "live" only after the work is `published`, then run the post-publish smoke (`blocofy-qa`). |
 | Small fix (one file, one setting) | Same flow. There is no shortcut. |
 | `work_stale` | Start a new work and re-apply the change. Never force the old one. |
 | User, after seeing the preview, says to put it live | `request_publish_approval` (or `blocofy theme work request-approval <wk_…> --open --wait`) and give them the approval link; one click puts the work live. Never use the direct-live tools for this. |
@@ -99,10 +99,10 @@ Pick per operation; verify dates show when a row was last confirmed.
 | Draft preview link | REST / MCP | for a theme work `POST /theme-work/<wk handle>/preview-links`; for a draft theme outside a work `POST /themes/<theme handle>/preview-links {"page": "<page handle>"}` (MCP `create_preview_link`: `instance`, `page`, `ttl_seconds`); CLI signed preview is retired → §3 | 2026-10-31 |
 | Page **document** create/update | **REST only** | MCP `document` param is schema-less → client stringifies → server rejects. PATCH `{"document": …}` **alone**; bundling other fields can silently skip the draft revision | 2026-07 |
 | Page publish / delete(trash) | REST | `POST /pages/{id}/publish`; body optional (`published_at`, `unpublish_at`). In the live theme this is a live write → `references/live-writes.md` | 2026-07 |
-| Chrome (header/footer) add/update/delete | REST | `POST /themes/{id}/chrome` with `position: 0` prepends; MCP appends at the end. `PATCH`/`DELETE …/chrome/{group}/{sectionId}` per docs (2026-09-23), not yet exercised. POST failed for a blockless section (422 no `blocks`, 500 `blocks: []`, REST+MCP) → `partial/header|footer` fallback, see theme-kit chrome pattern | 2026-10-31 |
+| Chrome (header/footer) add/update/delete | REST | `POST /themes/{id}/chrome` with `position: 0` prepends; MCP appends at the end. `PATCH …/chrome/{group}/{sectionId}` verified 2026-11-30: `settings` merge, `blocks` replaced, **every block needs a stable `id`** (422 without); keep the body in a generator script. `DELETE` per docs, not yet exercised. POST failed for a blockless section (422 no `blocks`, 500 `blocks: []`, REST+MCP) → `partial/header|footer` fallback, see theme-kit chrome pattern | 2026-10-31 |
 | Media upload | REST | `curl -F "file=@f;type=video/mp4"` — **explicit MIME required**, curl defaults to octet-stream and the server rejects it. SVG upload gated per site, never for logo/favicon/og → PNG; never retry `POST /media` after 502; CDN first resize can 502 once → `references/media.md` | 2026-10-31 |
 | Collections / entries CRUD | REST (MCP read ok) | `update_collection` field_schema and entry `data` are **replace-on-save**: always GET, merge, send the FULL object. Media-library URLs in `data` come back as media ids → `references/binding.md`. Published entries and schema changes are live on save → `references/live-writes.md` | 2026-10-31 |
-| Theme asset write (fallback) | REST | `PUT /themes/{id}/assets {path,kind,content}` when CLI is unavailable | 2026-07 |
+| Theme asset write | REST | `PUT /themes/{id}/assets {path, content}`: Liquid without extension (`section/UiHero`), assets with it (`asset/theme.css`); warnings come back in `warnings`/`asset.warnings`. The way to write into a work started over MCP: `scripts/push-rest.py` | 2026-11-30 |
 
 Transport trap: python `urllib` hits Cloudflare 1010 on `app.blocofy.com` —
 **use curl** (or drive curl from python via subprocess). Fetching the *site's
@@ -119,7 +119,10 @@ own public* pages with urllib is fine.
 - Renderer serves only pages whose instance == live pointer. So: publishing
   pages *inside a draft instance* is invisible to visitors — build freely there.
 - Publishing a theme swaps the live pointer atomically (files + pages + settings).
-  The server refuses to publish an instance with no pages.
+  The server refuses to publish an instance with no pages. Each page then shows
+  its own **published** revision: a page still draft, or with unpublished
+  changes, inside the work goes live empty or stale (seen 2026-11-30). Run
+  `scripts/work-pages.py <work theme> --publish` before asking for approval.
 - Editing the LIVE instance (chrome, assets) requires explicit `allow_live` —
   an agent does not do this; it goes through a theme work and a person's
   approval (table at the top).
@@ -171,7 +174,9 @@ bash <skill-dir>/scripts/api.sh POST /themes/<theme handle>/preview-links '{"pag
 
 ## 5. Scripts
 
-Run both from the site folder.
+Run them from the site folder.
 
-- `bash <skill-dir>/scripts/doctor.sh` — validates env vars, CLI presence and API reachability, names the site the key belongs to, and warns when an agent config file holds a literal token; run as Phase 0 gate.
+- `bash <skill-dir>/scripts/doctor.sh` — validates env vars, CLI presence and API reachability, names the site the key belongs to, checks the agent config's MCP address against that site and that the endpoint answers, warns when the caller's environment has no keys (an agent started from a desktop app), when the key can publish, and when an agent config file holds a literal token; run as Phase 0 gate.
+- `python3 <skill-dir>/scripts/push-rest.py <work theme> [--all] [filter…]` — writes changed `theme/` files into a draft theme over REST; refuses the live theme.
+- `python3 <skill-dir>/scripts/work-pages.py <work theme> [--publish]` — lists the theme's pages, exits 1 while any is draft or has unpublished changes; `--publish` publishes them (draft theme only). Run before every approval request.
 - `bash <skill-dir>/scripts/api.sh` — thin curl wrapper: `bash <skill-dir>/scripts/api.sh GET "/pages?limit=5"`, `bash <skill-dir>/scripts/api.sh PATCH "/pages/<id>" @doc.json`. It refuses DELETE, page publish, site-settings and menu writes unless `LIVE_WRITE_OK=1` is set for that one call; set it only after the human's yes, or for the two cases `references/live-writes.md` lists as needing no stop (publishing a page of a draft theme, revoking a preview link).

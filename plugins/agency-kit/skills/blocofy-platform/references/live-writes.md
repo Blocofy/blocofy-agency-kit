@@ -12,7 +12,10 @@ lines, then wait for a yes in the conversation:
 1. **What** changes (the record, field or file, by its name).
 2. **Where** it shows (which live pages, or "nowhere visible, but stored").
 3. **When**: "the moment I save; there is no preview".
-4. **Undo**: how it is reversed, or "cannot be undone".
+4. **Undo**: how it is reversed, or "cannot be undone". For a replace-on-save
+   write (entry data, collection schema, settings, forms), GET the record first,
+   save it to `.blocofy-build/backups/<date>-<what>.json` and name that file
+   here.
 
 A yes covers the writes named in that message and nothing else. An earlier
 "go ahead with the content" or "do the whole site" is not a yes for a delete

@@ -31,7 +31,7 @@ or `python3 -c …` for extraction.
 ## Error shape and common statuses
 
 - Validation: `422 validation_failed` with `details[{field,label,message}]` —
-  invalid field types are rejected loudly, never silently coerced.
+  invalid field types are rejected loudly, never silently coerced (exception: relation values, see binding.md).
 - Conflicts: `409` (duplicate slug+locale, live-theme writes without
   `allow_live`, deleting non-empty collections).
 - Intermittent `502/504` under load: for requests that are safe to repeat

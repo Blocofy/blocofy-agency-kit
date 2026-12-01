@@ -1,12 +1,22 @@
 #!/usr/bin/env node
 /* Page sweep for Blocofy drafts.
-   Usage (from the site folder): node <skill-dir>/scripts/verify-page.mjs [--expect "<text>"] "<url-1>" "<url-2>" …
+   Usage (from the site folder):
+     node <skill-dir>/scripts/verify-page.mjs [--expect "<text>"] [--min-text N] "<url-1>" "<url-2>" …
+     node <skill-dir>/scripts/verify-page.mjs "<url-1>::<text-1>" "<url-2>::<text-2>" …
+     node <skill-dir>/scripts/verify-page.mjs --expect-file routes.json     ({"<url>": "<text>", …})
    URLs: one per-page preview link per static route, or `blocofy theme dev`
    local URLs (http://127.0.0.1:<port>/…) for dynamic template routes
    (platform SKILL §3).
    --expect "<text>": a string that exists only in the draft. An expired or
    revoked preview link silently serves the live site; a URL whose HTML lacks
    the text fails, so the sweep cannot go green on the wrong content.
+   Take the text from THIS page's own document (a heading or lead), never
+   from the header, footer or a class name: those are on an empty page too.
+   Give each URL its own text with "<url>::<text>" or --expect-file.
+   --min-text N (default 200, 0 = off): the page fails when the text between
+   header and footer (<main>, else body minus header/footer/nav) is shorter
+   than N characters. Catches a page that renders only its chrome, e.g. a
+   page left draft inside a theme work that went live.
    Reports per URL: HTTP status, console errors, uncaught exceptions, failed
    requests, unknown-section count. Full-page screenshots land in ./qa-shots/.
    Exit code: 0 all passed, 1 at least one URL failed, 2 usage error. */
@@ -21,14 +31,26 @@ function loadPlaywright() {
   throw new Error("Playwright not found. Run `npm i playwright` in the site folder and re-run from there.");
 }
 
-const USAGE = 'Usage: verify-page.mjs [--expect "<text>"] "<url>" ["<url-2>" …]';
+const USAGE = 'Usage: verify-page.mjs [--expect "<text>"] [--min-text N] [--expect-file f.json] "<url>[::<text>]" …';
 const urls = [];
+const perUrl = new Map(); // url -> its own expected text
 let expect = null;
+let minText = 200;
 const args = process.argv.slice(2);
 for (let i = 0; i < args.length; i++) {
   if (args[i] === "--expect") { expect = args[++i]; if (!expect) { console.error(USAGE); process.exit(2); } }
   else if (args[i].startsWith("--expect=")) expect = args[i].slice("--expect=".length);
-  else urls.push(args[i]);
+  else if (args[i] === "--min-text") { minText = Number(args[++i]); if (!Number.isFinite(minText)) { console.error(USAGE); process.exit(2); } }
+  else if (args[i] === "--expect-file") {
+    const f = args[++i];
+    let m; try { m = JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { console.error("cannot read " + f + ": " + e.message); process.exit(2); }
+    for (const [u, t] of Object.entries(m)) { urls.push(u); if (t) perUrl.set(u, String(t)); }
+  }
+  else {
+    const k = args[i].indexOf("::");
+    if (k > 0) { const u = args[i].slice(0, k); urls.push(u); perUrl.set(u, args[i].slice(k + 2)); }
+    else urls.push(args[i]);
+  }
 }
 if (urls.length === 0 || expect === "") {
   console.error(USAGE);
@@ -61,7 +83,8 @@ let failed = 0;
 for (const [i, url] of urls.entries()) {
   let route = url;
   const errBefore = errors.length, reqBefore = badRequests.length, softBefore = softFailed;
-  let status = null, unknown = 0, expectOk = expect === null, shot = "-", crash = null;
+  const want = perUrl.has(url) ? perUrl.get(url) : expect;
+  let status = null, unknown = 0, expectOk = want === null, shot = "-", crash = null, textLen = null;
   try {
     route = new URL(url).pathname;
     // each preview link shows only its own page, so every route is opened through its own URL
@@ -76,7 +99,14 @@ for (const [i, url] of urls.entries()) {
     await page.waitForTimeout(1500); // let entrance animations settle
     unknown = await page.evaluate(() =>
       (document.body.innerText.match(/Bilinmeyen section|unknown section/gi) || []).length);
-    if (expect !== null) expectOk = (await page.content()).includes(expect);
+    if (want !== null) expectOk = (await page.content()).includes(want);
+    textLen = await page.evaluate(() => {
+      const main = document.querySelector("main");
+      if (main) return main.innerText.trim().length;
+      const c = document.body.cloneNode(true);
+      c.querySelectorAll("header, footer, nav, script, style, [role=banner], [role=contentinfo]").forEach((n) => n.remove());
+      return c.textContent.replace(/\s+/g, " ").trim().length;
+    });
     shot = "qa-shots/" + String(i + 1).padStart(2, "0") + "-" + (route === "/" ? "home" : route.replace(/\W+/g, "-").replace(/^-|-$/g, "")) + ".png";
     await page.screenshot({ path: shot, fullPage: true });
   } catch (e) {
@@ -84,16 +114,18 @@ for (const [i, url] of urls.entries()) {
   }
   const errCount = errors.length - errBefore;
   const reqCount = badRequests.length - reqBefore;
-  const ok = !crash && status === 200 && errCount === 0 && reqCount === 0 && unknown === 0 && expectOk;
+  const textOk = minText <= 0 || (textLen !== null && textLen >= minText);
+  const ok = !crash && status === 200 && errCount === 0 && reqCount === 0 && unknown === 0 && expectOk && textOk;
   if (!ok) failed++;
   console.log(`${ok ? "✓" : "✗"} ${route} · HTTP ${status ?? "none"} · errors ${errCount} · failedRequests ${reqCount}` +
     ` (+${softFailed - softBefore} fetch/media) · unknownSections ${unknown}` +
-    (expect !== null ? ` · expect ${expectOk ? "found" : "MISSING"}` : "") +
+    (want !== null ? ` · expect ${expectOk ? "found" : "MISSING"}` : "") +
+    (minText > 0 ? ` · content ${textLen ?? "?"} chars${textOk ? "" : " (TOO LITTLE: empty page?)"}` : "") +
     ` · ${shot}` + (crash ? ` · ERROR ${crash}` : ""));
 }
 if (errors.length) console.log("first errors:", errors.slice(0, 3));
 if (badRequests.length) console.log("first failed requests:", badRequests.slice(0, 3));
-if (expect === null) console.log("note: no --expect given; a stale preview link would pass on live content.");
+if (expect === null && perUrl.size === 0) console.log("note: no expected text given; a stale preview link would pass on live content.");
 await browser.close();
 console.log(failed ? `${failed} of ${urls.length} URL(s) failed` : `all ${urls.length} URL(s) passed`);
 process.exit(failed ? 1 : 0);
