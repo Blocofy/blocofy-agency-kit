@@ -83,9 +83,8 @@ link, so the kit does not use it.
 - Server refuses to publish an instance with no pages.
 - The live site shows each page's **published** revision. A page that is draft,
   or has `has_unpublished_changes: true`, inside the work goes live empty or
-  stale when the work is published (2026-11-30: a listing page and four
-  collection templates went live empty and needed a second, live-write
-  approval). Before
+  stale when the work is published, and fixing it afterwards is a live write
+  that needs its own approval (seen 2026-11-30). Before
   `request_publish_approval`, run `scripts/work-pages.py <work theme> --publish`
   until it exits 0. Publishing pages of a draft theme needs no stop.
 - `pages_split` (readiness) = published pages exist in more than one theme.

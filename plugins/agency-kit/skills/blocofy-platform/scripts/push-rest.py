@@ -12,9 +12,9 @@ Usage (from the site folder, BLOCOFY_API_TOKEN in the environment):
   of each folder; sub-folders and dot files are skipped).
 - Sends only files changed since the last successful run (hash cache in
   .blocofy-build/session/push-cache-<handle>.json). --all, or a path filter
-  such as `section/UiHero`, sends regardless of the cache.
+  such as `section/XyHero`, sends regardless of the cache.
 - Path rule (verified 2026-11-30): Liquid files are sent without the
-  extension (`section/UiHero`); assets and config keep their names
+  extension (`section/XyHero`); assets and config keep their names
   (`asset/theme.css`). Body: {"path", "content"}.
 - Text files only. A binary file (font, image) is reported and skipped:
   upload media through the media library instead (references/media.md).
