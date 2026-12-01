@@ -95,7 +95,7 @@ contract artifact) → verify exit gate → update STATE.md → report.
 | 4 | Theme build | `blocofy-theme-kit` (+ the GSAP skills for motion depth, when installed) | theme dir pushed into a **theme work** | per-section checklist green; home page on the preview matches the approved comp with real copy, real media and motion |
 | 5 | Content & media | `blocofy-media` + `blocofy-platform` (pages-documents.md) | inner pages + entries + remaining media on the draft instance | zero placeholders; all media on the site's CDN |
 | 6 | QA | `blocofy-qa` | QA report in NOTES.md | page/responsive/reduced-motion sweeps green |
-| 7 | Publish & retro | `blocofy-platform` theme-work approval flow — **a person approves; the agent never publishes** | live site; retro notes | work `published`; post-publish smoke green; lessons promoted |
+| 7 | Publish & retro | `blocofy-platform` theme-work approval flow — **a person approves; the agent never publishes** | live site; retro notes | `work-pages.py <theme>` clean before approval; work `published`; post-publish smoke green on every route; lessons promoted |
 
 ## Routing rules
 

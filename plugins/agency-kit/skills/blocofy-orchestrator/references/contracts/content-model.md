@@ -11,7 +11,7 @@ its data source, and declares the collections/forms to exist on the platform.
       "key": "case_studies",
       "name": "",
       "content_page": true,
-      "fields": [ { "name": "", "label": "", "type": "text|textarea|image|richtext|date|select|multi_select|relation|number", "options": [] } ]
+      "fields": [ { "name": "", "label": "", "type": "text|textarea|image|richtext|date|select|multi_select|relation|multi_relation|number|integer|boolean|repeatable_group", "options_from": "<collection key, select only>", "options": [] } ]
     }
   ],
   "forms": [ { "key": "contact", "fields": "fixed-in-theme", "redirect": "/thanks", "notify": "set-in-panel" } ],

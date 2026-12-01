@@ -3,6 +3,6 @@
 { "$schema": "https://opencode.ai/config.json",
   "mcp": { "blocofy": {
     "type": "remote",
-    "url": "https://app.blocofy.com/api/v1/mcp",
+    "url": "https://app.blocofy.com/mcp/__SITE_SLUG__",
     "oauth": false,
     "headers": { "Authorization": "Bearer {env:BLOCOFY_API_TOKEN}" } } } }

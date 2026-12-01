@@ -8,9 +8,15 @@ the user the approval link; never publish on your own.
 
 - [ ] `site_readiness` (MCP) report reviewed; every `fail` resolved,
       every `warn` consciously accepted
-- [ ] `site_status` health `ok` (no pages_split / empty live instance)
+- [ ] `site_status` health `ok` (no empty live instance). `pages_split` before
+      go-live is expected; after it, see platform `themes-instances.md`
+- [ ] `python3 <platform-skill-dir>/scripts/work-pages.py <work theme>` exits 0:
+      every page of the work is published, none has unpublished changes (a
+      draft page goes live empty)
 - [ ] Page sweep: all routes 200, 0 console errors, 0 unknown sections,
-      `--expect` text found (proves the draft was rendered, not live)
+      each URL's own expected text found (`<url>::<text>` or `--expect-file`;
+      text from that page's document, never header/footer), content check
+      passed (no page that renders only its chrome)
 - [ ] Dynamic template routes (collection detail pages) checked in the
       `blocofy theme dev` local view; no preview link exists for them
 - [ ] Responsive + reduced-motion sweeps green
@@ -26,7 +32,10 @@ the user the approval link; never publish on your own.
 ## Hygiene
 
 - [ ] Forms: correct form key, notify email set, consent link resolves,
-      success redirect works
+      success redirect works. A temporary recipient ("for now" a personal
+      address) is recorded in decisions.md with the date it must change
+- [ ] Zero visible client-data slots (`[MÜŞTERİDEN: …]`, `[CLIENT: …]`):
+      a slot is hidden in production or removed, never shown to visitors
 - [ ] Legal pages present and linked (privacy, cookies)
 - [ ] Navigation validated (`validate_navigation`); no draft-page links
 - [ ] Redirects created for any changed URLs (301 map)
@@ -40,5 +49,8 @@ the user the approval link; never publish on your own.
 
 ## After publish
 
-- [ ] Smoke: fetch `/`, one inner page, one dynamic detail on the live domain
+- [ ] Smoke: `verify-page.mjs` on **every** route of content-model.json `pages`
+      plus one entry per routed collection, each with its own expected text,
+      on the live domain (a password-protected or maintenance site fails the
+      content check: lift it first or sweep a preview)
 - [ ] Retro: generalizable lessons promoted from `.blocofy-build/NOTES.md` to the kit repo (PR)

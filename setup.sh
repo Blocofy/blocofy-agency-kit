@@ -7,7 +7,7 @@
 #       Any other agent: prints the universal installer command (npx skills)
 #       and runs it only if --run is also given.
 #
-#   bash setup.sh --site-folder <dir> --agent <name>
+#   bash setup.sh --site-folder <dir> --agent <name> [--site-slug <slug>]
 #       Prepares <dir> as the folder of one site: AGENTS.md, .gitignore, an
 #       empty .env.local (mode 600) and the agent's Blocofy connection file.
 #       Existing files are never overwritten. Run it again with another
@@ -26,7 +26,7 @@ usage() {
   cat <<'TXT'
 Usage:
   bash setup.sh --agent <name> [--run] [--source <repo-or-folder>]
-  bash setup.sh --site-folder <dir> --agent <name>
+  bash setup.sh --site-folder <dir> --agent <name> [--site-slug <slug>]
   bash setup.sh --help
 
 Options:
@@ -41,7 +41,13 @@ Options:
   --site-folder <dir>  Prepare <dir> (created if missing) as one site's folder
                        and stop: AGENTS.md, .gitignore, an empty .env.local
                        (mode 600), the agent's Blocofy connection file, and
-                       CLAUDE.md for claude-code. Existing files are kept.
+                       CLAUDE.md for claude-code, and a private package.json
+                       (so npm installs land in the site folder). Existing
+                       files are kept.
+  --site-slug <slug>   The site's slug (site.slug from /api/v1/ping). Written
+                       into the connection file's MCP address
+                       https://app.blocofy.com/mcp/<slug>. Without it the file
+                       keeps __SITE_SLUG__ and step 5 says to replace it.
 
 Exit codes: 0 done, 1 a step failed, 2 a prerequisite is missing, 64 wrong arguments.
 TXT
@@ -61,6 +67,7 @@ RUN=0
 SOURCE_ARG=""
 SITE_FOLDER=""
 SITE_MODE=0
+SITE_SLUG=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --agent)        [ $# -ge 2 ] || bad_args "--agent needs a name";          AGENT="$2"; AGENT_GIVEN=1; shift 2 ;;
@@ -69,6 +76,8 @@ while [ $# -gt 0 ]; do
     --source=*)     SOURCE_ARG="${1#*=}"; shift ;;
     --site-folder)  [ $# -ge 2 ] || bad_args "--site-folder needs a folder";  SITE_FOLDER="$2"; SITE_MODE=1; shift 2 ;;
     --site-folder=*) SITE_FOLDER="${1#*=}"; SITE_MODE=1; shift ;;
+    --site-slug)    [ $# -ge 2 ] || bad_args "--site-slug needs a value";     SITE_SLUG="$2"; shift 2 ;;
+    --site-slug=*)  SITE_SLUG="${1#*=}"; shift ;;
     --run)          RUN=1; shift ;;
     -h|--help)      usage; exit 0 ;;
     *)              bad_args "unknown argument: $1" ;;
@@ -169,8 +178,22 @@ if [ "$SITE_MODE" -eq 1 ]; then
   # .env.local is created directly, so there is no example file to mix it up
   # with. It holds no values until the person fills them in.
   copy_one env.local.example .env.local 600 || kept_env=1
+  # Without a package.json, npm walks up and installs Playwright into a parent
+  # folder (seen: the home folder).
+  if [ ! -e "$SITE_DIR/package.json" ]; then
+    printf '{\n  "private": true\n}\n' > "$SITE_DIR/package.json" && printf '  created  package.json (private, so npm installs stay in this folder)\n'
+  else
+    printf '  kept     package.json (already there, not changed)\n'
+  fi
   if [ -n "$mcp_src" ]; then
-    copy_one "$mcp_src" "$mcp_dst" || kept_mcp=1
+    if copy_one "$mcp_src" "$mcp_dst"; then
+      if [ -n "$SITE_SLUG" ]; then
+        case "$SITE_SLUG" in *[!a-z0-9-]*) printf '  FAILED   --site-slug may hold only a-z, 0-9 and -\n'; failed=1 ;;
+          *) sed -i.bak "s/__SITE_SLUG__/$SITE_SLUG/g" "$SITE_DIR/$mcp_dst" && rm -f "$SITE_DIR/$mcp_dst.bak" \
+               && printf '  set      MCP address https://app.blocofy.com/mcp/%s in %s\n' "$SITE_SLUG" "$mcp_dst" ;;
+        esac
+      fi
+    else kept_mcp=1; fi
   else
     printf '  skipped  connection file: no ready-made file for agent "%s"\n' "$AGENT"
   fi
@@ -207,6 +230,9 @@ if [ "$SITE_MODE" -eq 1 ]; then
     printf '           %s/%s\n' "$TEMPLATE_DIR" "$mcp_src"
   else
     printf '  5. done  Connection file for %s: %s\n' "$AGENT" "$mcp_dst"
+    if [ -z "$SITE_SLUG" ]; then
+      printf '     YOU   Replace __SITE_SLUG__ in it with the site slug (site.slug from the ping in step 7).\n'
+    fi
   fi
   if [ "$AGENT" = "opencode" ]; then
     printf '           If OpenCode answers "Invalid input mcp.servers" (OpenCode 1.14 does), replace\n'

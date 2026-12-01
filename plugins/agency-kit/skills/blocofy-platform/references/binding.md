@@ -70,3 +70,22 @@ adds a separate `media` object; `data` keeps the id.
   full-schema update before writing entries that use them.
 - Collections with `content_page: true` give each entry its own routed page
   (`/key/[slug]` template).
+
+## Relations, rows that point at entries, bulk import (verified 2026-11-29/30)
+
+- **Relation and multi_relation values are numeric entry ids.** A slug or
+  title string is accepted with 200 and stored as empty, with no error. Import
+  in dependency order, keep a slug→id map, write cyclic relations in a second
+  pass, and read every record back to verify.
+- **Repeatable groups cannot hold relation sub-fields.** The workaround is a
+  `select` with `options_from` (a collection) inside the group, storing the
+  slug. Its picker in the panel lists only **published** entries (up to 100),
+  so the rows look empty while the target entries are draft; a slug rename
+  orphans the rows. Fill such rows on the day the targets are published.
+- **Bulk entries:** `POST /content/<key>/entries/import` with every record
+  `status: draft`; entries of routed collections stay draft until the theme
+  that renders them is live (`live-writes.md`).
+- **Id maps are not secrets.** Keep the slug→id map and the media registry
+  (`media_id`, `media_url` per file) in `.blocofy-build/` and commit them; only
+  preview links and tokens belong in the gitignored `session/` folder. A
+  handover without the map cannot update relations.

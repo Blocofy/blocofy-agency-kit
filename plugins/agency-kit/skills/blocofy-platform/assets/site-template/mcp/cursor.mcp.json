@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "blocofy": {
-      "url": "https://app.blocofy.com/api/v1/mcp",
+      "url": "https://app.blocofy.com/mcp/__SITE_SLUG__",
       "headers": { "Authorization": "Bearer ${env:BLOCOFY_API_TOKEN}" }
     }
   }

@@ -58,10 +58,10 @@ link, so the kit does not use it.
   `{area: "header"|"footer", type, settings, blocks, position}`.
 - `position: 0` prepends (REST only; the MCP tool appends and has no position
   guarantee).
-- Update / delete (per docs, 2026-09-23; not yet exercised): `PATCH` / `DELETE
+- Update (verified 2026-11-30) / delete (per docs, not yet exercised): `PATCH` / `DELETE
   /themes/{id}/chrome/{group}/{sectionId}` (MCP `update_chrome_section` /
   `remove_chrome_section`). PATCH merges `settings` (a `null` key deletes it),
-  replaces `blocks`, moves with `position`; pass `expected_version` to reject
+  replaces `blocks` (**every block needs a stable `id`**, else 422), moves with `position`; pass `expected_version` to reject
   stale writes. Section ids come from `GET …/chrome` (`list_chrome_sections`).
 - **Add can fail for a blockless section** (2026-10-31, REST and MCP alike):
   `POST` without `blocks` → 422, with `blocks: []` → 500. Don't block the build
@@ -81,6 +81,17 @@ link, so the kit does not use it.
 ## Publish gates
 
 - Server refuses to publish an instance with no pages.
+- The live site shows each page's **published** revision. A page that is draft,
+  or has `has_unpublished_changes: true`, inside the work goes live empty or
+  stale when the work is published (2026-11-30: /urunler and four collection
+  templates went live empty and needed a second, live-write approval). Before
+  `request_publish_approval`, run `scripts/work-pages.py <work theme> --publish`
+  until it exits 0. Publishing pages of a draft theme needs no stop.
+- `pages_split` (readiness) = published pages exist in more than one theme.
+  Before go-live it is expected. After go-live it means the previous live
+  theme still has published pages: list them; unpublishing or deleting them
+  is a live write and the person's call. Until then record it as an accepted
+  warning.
 - Live-instance writes need `allow_live: true` and go site-wide instantly —
   an agent never sends them; use a theme work and request approval.
 - Atomic multi-part release: `POST /releases` (theme+pages+navigation,

@@ -295,12 +295,19 @@ what it has already done.
    `BLOCOFY_API_TOKEN`, and never the key itself. Ready-made copies are in the
    template's `mcp/` folder.
 
+   The address is per site: `https://app.blocofy.com/mcp/<site slug>`
+   (`/api/v1/mcp` answers 404; checked 2026-12-01). The slug is the
+   `site.slug` that `/api/v1/ping` returns for your API key. `setup.sh
+   --site-slug <slug>` writes it into the file; otherwise replace
+   `__SITE_SLUG__` by hand. `doctor.sh` checks that the file matches the
+   key's site.
+
    Claude Code and Copilot CLI, `.mcp.json`:
 
    ```json
    { "mcpServers": { "blocofy": {
      "type": "http",
-     "url": "https://app.blocofy.com/api/v1/mcp",
+     "url": "https://app.blocofy.com/mcp/__SITE_SLUG__",
      "headers": { "Authorization": "Bearer ${BLOCOFY_API_TOKEN}" } } } }
    ```
 
@@ -310,7 +317,7 @@ what it has already done.
 
    ```toml
    [mcp_servers.blocofy]
-   url = "https://app.blocofy.com/api/v1/mcp"
+   url = "https://app.blocofy.com/mcp/__SITE_SLUG__"
    bearer_token_env_var = "BLOCOFY_API_TOKEN"
    ```
 
@@ -324,7 +331,7 @@ what it has already done.
    ```json
    { "context": { "fileName": ["AGENTS.md", "GEMINI.md"] },
      "mcpServers": { "blocofy": {
-       "httpUrl": "https://app.blocofy.com/api/v1/mcp",
+       "httpUrl": "https://app.blocofy.com/mcp/__SITE_SLUG__",
        "headers": { "Authorization": "Bearer ${BLOCOFY_API_TOKEN}" } } } }
    ```
 
@@ -332,7 +339,7 @@ what it has already done.
 
    ```json
    { "mcpServers": { "blocofy": {
-     "url": "https://app.blocofy.com/api/v1/mcp",
+     "url": "https://app.blocofy.com/mcp/__SITE_SLUG__",
      "headers": { "Authorization": "Bearer ${env:BLOCOFY_API_TOKEN}" } } } }
    ```
 
@@ -344,7 +351,7 @@ what it has already done.
    { "$schema": "https://opencode.ai/config.json",
      "mcp": { "servers": { "blocofy": {
        "type": "remote",
-       "url": "https://app.blocofy.com/api/v1/mcp",
+       "url": "https://app.blocofy.com/mcp/__SITE_SLUG__",
        "oauth": false,
        "headers": { "Authorization": "Bearer {env:BLOCOFY_API_TOKEN}" } } } } }
    ```
@@ -357,7 +364,7 @@ what it has already done.
    { "$schema": "https://opencode.ai/config.json",
      "mcp": { "blocofy": {
        "type": "remote",
-       "url": "https://app.blocofy.com/api/v1/mcp",
+       "url": "https://app.blocofy.com/mcp/__SITE_SLUG__",
        "oauth": false,
        "headers": { "Authorization": "Bearer {env:BLOCOFY_API_TOKEN}" } } } }
    ```
@@ -366,7 +373,7 @@ what it has already done.
 
    ```json
    { "amp.mcpServers": { "blocofy": {
-     "url": "https://app.blocofy.com/api/v1/mcp",
+     "url": "https://app.blocofy.com/mcp/__SITE_SLUG__",
      "headers": { "Authorization": "Bearer ${BLOCOFY_API_TOKEN}" } } } }
    ```
 
@@ -396,7 +403,12 @@ what it has already done.
    A working key answers with `"ok": true` and the name and address of the
    site it belongs to. Confirm it is the site you mean.
 
-8. **Start your agent from that same terminal.**
+8. **Start your agent from that same terminal.** Desktop apps (the Claude
+   desktop app, Cursor, VS Code started from the Dock) do not inherit a
+   terminal's environment, and running `set -a` in an app's own terminal
+   pane does not reach the agent that is already running. Start the agent
+   from the terminal where you loaded the keys, or the blocofy MCP server
+   answers 401.
 
    | Agent | Start command |
    |---|---|

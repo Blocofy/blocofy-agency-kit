@@ -93,7 +93,10 @@ Code.
    (non-negotiable 4); the comp's real copy and media go into the draft page
    document in the same pass (`blocofy-platform` pages-documents.md), so
    the preview is never a placeholder page. Sections the comp does not show
-   come from `sections_sketch`.
+   come from `sections_sketch`. If the theme files or page documents are
+   generated (a script, data files), keep one entry point,
+   `.blocofy-build/theme-src/build`, and name it in STATE.md, so the next
+   person regenerates instead of hand-editing generated output.
 3. Chrome: header + footer sections (`areas`) + alias/legacy handling
    (`references/chrome-pattern.md`).
 4. Motion is ported with each scene, not added afterwards. A final pass
@@ -103,7 +106,9 @@ Code.
    `references/motion-adapter.md` (for depth consult the GSAP skills when
    installed, from greensock/gsap-skills: `gsap-scrolltrigger` for pin/scrub,
    `gsap-performance` before shipping; otherwise GSAP's own documentation).
-5. Push into the theme work (`blocofy theme push <dir> --draft --work <wk_…>`,
+5. Push into the theme work (`blocofy theme push <dir> --draft --work <wk_…>`
+   for a work started with the CLI; for a work started over MCP the CLI is
+   refused, so use `python3 <platform-skill-dir>/scripts/push-rest.py <theme handle>`;
    `blocofy-platform`), then iterate
    with `blocofy theme dev`: its local view on `127.0.0.1` renders your local
    files with the draft's saved content, collection detail (dynamic template)
