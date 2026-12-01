@@ -6,6 +6,8 @@ set -uo pipefail
 
 fail=0
 say() { printf '%s\n' "$*"; }
+# The key goes to curl as a header file, so it never shows in a process list.
+auth() { printf 'Authorization: Bearer %s' "$BLOCOFY_API_TOKEN"; }
 
 # doctor loads .env.local itself, so its pass does not prove the agent that
 # called it has the keys. Say so when the caller's environment had none: an
@@ -37,9 +39,11 @@ else
   say "✗ blocofy CLI not on PATH"; fail=1
 fi
 
+API_HOST=${BLOCOFY_API_URL:-https://app.blocofy.com}; API_HOST=${API_HOST%/}
+
 if [ -n "${BLOCOFY_API_TOKEN:-}" ]; then
-  body=$(curl -s -m 15 -w '\n%{http_code}' "https://app.blocofy.com/api/v1/ping" \
-    -H "Authorization: Bearer $BLOCOFY_API_TOKEN") || body=$'\n000'
+  body=$(curl -s -m 15 -w '\n%{http_code}' "$API_HOST/api/v1/ping" \
+    -H @<(auth)) || body=$'\n000'
   code=${body##*$'\n'}; json=${body%$'\n'*}
   if [ "$code" = "200" ]; then
     if command -v jq >/dev/null; then
@@ -63,20 +67,25 @@ if [ -n "${BLOCOFY_API_TOKEN:-}" ]; then
   fi
 fi
 
-# MCP address: per site, https://app.blocofy.com/mcp/<slug>. /api/v1/mcp answers 404.
+# MCP address: per site, <host>/mcp/<slug>. /api/v1/mcp answers 404.
 if [ -n "${site_slug:-}" ]; then
-  want="https://app.blocofy.com/mcp/$site_slug"
+  want="$API_HOST/mcp/$site_slug"
   for f in .mcp.json .github/mcp.json .codex/config.toml .gemini/settings.json \
            .cursor/mcp.json opencode.json opencode.jsonc .amp/settings.json; do
     [ -f "$f" ] || continue
-    if grep -q "$want\b" "$f"; then
+    # Exact, quoted match: a bare prefix match would accept /mcp/<slug>-other.
+    if grep -qF "\"$want\"" "$f"; then
       say "✓ $f points at $want"
+    elif grep -qF "__SITE_SLUG__" "$f"; then
+      say "✗ $f still holds the placeholder __SITE_SLUG__. Fix it with:"
+      say "    sed -i.bak 's/__SITE_SLUG__/$site_slug/g' $f && rm -f $f.bak"
+      say "  then restart the agent so it reads the new address"; fail=1
     else
-      say "✗ $f does not point at $want (MCP address is per site; __SITE_SLUG__ or /api/v1/mcp must be replaced)"; fail=1
+      say "✗ $f does not point at $want (the MCP address is per site; /api/v1/mcp or another site's slug must be replaced)"; fail=1
     fi
   done
   mcode=$(curl -s -o /dev/null -m 15 -w '%{http_code}' -X POST "$want" \
-    -H "Authorization: Bearer $BLOCOFY_API_TOKEN" -H 'Content-Type: application/json' \
+    -H @<(auth) -H 'Content-Type: application/json' \
     -H 'Accept: application/json, text/event-stream' \
     -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"doctor","version":"1"}}}') || mcode=000
   case "$mcode" in

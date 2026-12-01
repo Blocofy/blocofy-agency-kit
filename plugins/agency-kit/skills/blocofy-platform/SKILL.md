@@ -174,7 +174,9 @@ bash <skill-dir>/scripts/api.sh POST /themes/<theme handle>/preview-links '{"pag
 
 ## 5. Scripts
 
-Run them from the site folder.
+Run them from the site folder. All of them talk to `$BLOCOFY_API_URL`
+(default `https://app.blocofy.com`) and hand the key to curl outside its
+command line.
 
 - `bash <skill-dir>/scripts/doctor.sh` — validates env vars, CLI presence and API reachability, names the site the key belongs to, checks the agent config's MCP address against that site and that the endpoint answers, warns when the caller's environment has no keys (an agent started from a desktop app), when the key can publish, and when an agent config file holds a literal token; run as Phase 0 gate.
 - `python3 <skill-dir>/scripts/push-rest.py <work theme> [--all] [filter…]` — writes changed `theme/` files into a draft theme over REST; refuses the live theme.

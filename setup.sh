@@ -89,6 +89,12 @@ if [ "$AGENT_GIVEN" -eq 1 ]; then
 else
   AGENT="claude-code"
 fi
+if [ -n "$SITE_SLUG" ]; then
+  case "$SITE_SLUG" in
+    *[!a-z0-9-]*) bad_args "--site-slug may hold only a-z, 0-9 and -, got: $SITE_SLUG" ;;
+  esac
+  [ "$SITE_MODE" -eq 1 ] || bad_args "--site-slug needs --site-folder"
+fi
 
 # One spelling per agent. The names on the right are the ones the universal
 # installer (npx skills) uses.
@@ -188,10 +194,9 @@ if [ "$SITE_MODE" -eq 1 ]; then
   if [ -n "$mcp_src" ]; then
     if copy_one "$mcp_src" "$mcp_dst"; then
       if [ -n "$SITE_SLUG" ]; then
-        case "$SITE_SLUG" in *[!a-z0-9-]*) printf '  FAILED   --site-slug may hold only a-z, 0-9 and -\n'; failed=1 ;;
-          *) sed -i.bak "s/__SITE_SLUG__/$SITE_SLUG/g" "$SITE_DIR/$mcp_dst" && rm -f "$SITE_DIR/$mcp_dst.bak" \
-               && printf '  set      MCP address https://app.blocofy.com/mcp/%s in %s\n' "$SITE_SLUG" "$mcp_dst" ;;
-        esac
+        # the slug was checked (a-z, 0-9, -) when the arguments were read
+        sed -i.bak "s/__SITE_SLUG__/$SITE_SLUG/g" "$SITE_DIR/$mcp_dst" && rm -f "$SITE_DIR/$mcp_dst.bak" \
+          && printf '  set      MCP address https://app.blocofy.com/mcp/%s in %s\n' "$SITE_SLUG" "$mcp_dst"
       fi
     else kept_mcp=1; fi
   else

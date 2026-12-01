@@ -14,6 +14,10 @@ reference: the kit README, "Connect a site", step 5.
 | OpenCode, older shape | `opencode.older.jsonc` | `opencode.jsonc` |
 | Amp | `amp.settings.json` | `.amp/settings.json` |
 
+- The address is per site: replace `__SITE_SLUG__` with the site's slug
+  (`site.slug` from `GET /api/v1/ping`, or run `bash setup.sh --site-folder
+  <dir> --agent <name> --site-slug <slug>`). `doctor.sh` prints the exact
+  command when the placeholder is still there. Restart the agent afterwards.
 - These files hold the **name** of the variable, `BLOCOFY_API_TOKEN`, never
   the key itself. Do not replace the name with a key.
 - OpenCode: if it answers "Invalid input mcp.servers", use

@@ -2,3 +2,5 @@
 node_modules/
 *.log
 scripts/leak-lint.local
+__pycache__/
+*.pyc
