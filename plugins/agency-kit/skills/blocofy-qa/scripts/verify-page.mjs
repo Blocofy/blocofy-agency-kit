@@ -17,6 +17,8 @@
    header and footer (<main>, else body minus header/footer/nav) is shorter
    than N characters. Catches a page that renders only its chrome, e.g. a
    page left draft inside a theme work that went live.
+   A page that is short by design (a thank-you page) goes in its own run
+   with --min-text 0, so the rest of the sweep keeps the check.
    Reports per URL: HTTP status, console errors, uncaught exceptions, failed
    requests, unknown-section count. Full-page screenshots land in ./qa-shots/.
    Exit code: 0 all passed, 1 at least one URL failed, 2 usage error. */
@@ -46,11 +48,24 @@ for (let i = 0; i < args.length; i++) {
     let m; try { m = JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { console.error("cannot read " + f + ": " + e.message); process.exit(2); }
     for (const [u, t] of Object.entries(m)) { urls.push(u); if (t) perUrl.set(u, String(t)); }
   }
+  else if (args[i].startsWith("-")) { console.error("unknown option " + args[i] + "\n" + USAGE); process.exit(2); }
   else {
-    const k = args[i].indexOf("::");
-    if (k > 0) { const u = args[i].slice(0, k); urls.push(u); perUrl.set(u, args[i].slice(k + 2)); }
-    else urls.push(args[i]);
+    const [u, t] = splitUrlText(args[i]);
+    urls.push(u);
+    if (t) perUrl.set(u, t);
   }
+}
+
+// "<url>::<text>" → [url, text]. The URL itself can hold "::" (IPv6 hosts
+// such as http://[::1]:9292/), so split at the first "::" whose left side is
+// a complete URL with no open "[".
+function splitUrlText(arg) {
+  for (let k = arg.indexOf("::"); k > 0; k = arg.indexOf("::", k + 1)) {
+    const u = arg.slice(0, k);
+    if ((u.match(/\[/g) || []).length !== (u.match(/\]/g) || []).length) continue;
+    try { new URL(u); return [u, arg.slice(k + 2)]; } catch { /* try the next "::" */ }
+  }
+  return [arg, null];
 }
 if (urls.length === 0 || expect === "") {
   console.error(USAGE);

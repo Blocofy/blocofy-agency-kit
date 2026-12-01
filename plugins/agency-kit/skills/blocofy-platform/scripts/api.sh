@@ -39,9 +39,10 @@ fi
 
 # -sS: quiet but show transport errors. --fail-with-body: a 4xx/5xx still prints
 # the error JSON and makes the script exit non-zero.
-args=(-sS --fail-with-body -X "$METHOD" "https://app.blocofy.com/api/v1${PATHQ}"
-      -H "Authorization: Bearer $BLOCOFY_API_TOKEN")
+# The key goes to curl as a header file, so it never shows in a process list.
+API_HOST=${BLOCOFY_API_URL:-https://app.blocofy.com}; API_HOST=${API_HOST%/}
+args=(-sS --fail-with-body -X "$METHOD" "${API_HOST}/api/v1${PATHQ}")
 if [ -n "$BODY" ]; then
   args+=(-H "Content-Type: application/json" --data-binary "$BODY")
 fi
-curl "${args[@]}"
+curl "${args[@]}" -H @<(printf 'Authorization: Bearer %s' "$BLOCOFY_API_TOKEN")

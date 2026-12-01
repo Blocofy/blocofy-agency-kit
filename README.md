@@ -300,7 +300,8 @@ what it has already done.
    `site.slug` that `/api/v1/ping` returns for your API key. `setup.sh
    --site-slug <slug>` writes it into the file; otherwise replace
    `__SITE_SLUG__` by hand. `doctor.sh` checks that the file matches the
-   key's site.
+   key's site and, while the placeholder is still there, prints the one-line
+   command that fills it in.
 
    Claude Code and Copilot CLI, `.mcp.json`:
 
