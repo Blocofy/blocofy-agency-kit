@@ -7,7 +7,7 @@
      motion, and removed again when this file ran too late (failsafe). */
   var armed = root.classList.contains("xy-motion");
 
-  /* --- motion-independent behavior (menus, accordions, clocks) goes here --- */
+  /* --- motion-independent behavior (menus, accordions, tabs) goes here --- */
 
   if (!hasGsap || !armed) {
     /* No motion: content keeps its server-rendered, fully visible state. */

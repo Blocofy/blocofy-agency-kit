@@ -71,7 +71,7 @@ page blank. The skeleton layout and `app.js` implement this contract:
   var root = document.documentElement;
   var hasGsap = typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined";
   var armed = root.classList.contains("xy-motion"); // false: reduced motion, or failsafe fired
-  // 1) always-on vanilla bits first (clocks, accordions, menu): motion-independent
+  // 1) always-on vanilla bits first (menu, accordions, tabs): motion-independent
   if (!hasGsap || !armed) { root.classList.remove("xy-motion"); return; }
   root.setAttribute("data-motion", "on"); // signal to the head failsafe
   gsap.registerPlugin(ScrollTrigger);
