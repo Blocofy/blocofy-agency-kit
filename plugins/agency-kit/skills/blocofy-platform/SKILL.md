@@ -170,7 +170,7 @@ bash <skill-dir>/scripts/api.sh POST /themes/<theme handle>/preview-links '{"pag
 | `references/themes-instances.md` | draft/live model, instance-page binding, chrome endpoints, publish flow |
 | `references/media.md` | upload recipe, MIME table, CDN URL pattern, first-resize 502 retry + cache warm |
 | `references/live-writes.md` | writes with no preview: what they are, the four-line stop, what needs no stop |
-| `references/binding.md` | `{"$bind": "entry.data.x"}`, `entries[key]` in Liquid, relation `where` filter, bindable schema types |
+| `references/binding.md` | `{"$bind": "entry.data.x"}`, `entries[key]` in Liquid, smart views (`views[key]`) for rule-based lists, relation `where` filter, bindable schema types |
 
 ## 5. Scripts
 

@@ -25,6 +25,27 @@ Only settings declared `"bindable": true` in the section schema accept binds.
 
 Sorting: `| sort: '-id'` (newest) / `| sort: 'title'`.
 
+### Rule-based lists: use a smart view
+
+When a section shows entries **chosen by rules** that should stay current on
+their own (featured entries, one category, the last 7 days, under a price),
+create a **smart view** and read it, instead of filtering in Liquid:
+
+```liquid
+{%- for item in views['<view_key>'] limit: props.limit -%} … {%- endfor -%}
+```
+
+A section's collection picker also lists published views as a list source.
+The owner can then change the rules in the panel (Content → Smart views)
+without touching the theme; a `where`/`if` filter in Liquid they cannot.
+
+- Call `list_smart_views` first and reuse a matching view.
+- Create it with `status: 'published'`. A draft view renders an **empty list**
+  with no error, and the section picker hides it.
+- Use the `key` from the reply: keys are normalized (lowercase, `-` → `_`).
+- Not for: a fixed hand-picked set (pick the entries on the section) or a
+  filter only editors see in the panel (`create_content_view`).
+
 ### Grouping by relation: filter, don't nest
 
 `where` works on a first-level relation path:
