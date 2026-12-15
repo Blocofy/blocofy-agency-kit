@@ -106,7 +106,7 @@ Status column:
 | Gemini CLI | universal installer | none | partly checked: `gemini skills list` (0.30) lists all six skills; Gemini CLI loaded the connection file and tried to connect (it asked to authenticate, because a placeholder key was used); no session run |
 | OpenCode | universal installer | none | partly checked: `opencode debug skill` (1.14) lists all six skills and `opencode debug config` resolves the older-shape connection file; no session run |
 | Copilot CLI | universal installer | plugin (not run) | docs only |
-| Cursor | universal installer | none | docs only |
+| Cursor (now Grok Build; same `.cursor/mcp.json`) | universal installer | none | docs only |
 | Amp | universal installer | none | docs only |
 | Devin and Windsurf | universal installer | none | docs only; no Blocofy connection file, see "Connect a site" step 5 |
 | Any other agent that loads Agent Skills | universal installer, if it lists your agent | none | docs only |
