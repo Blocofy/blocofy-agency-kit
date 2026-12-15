@@ -84,6 +84,11 @@ doctor again and read back the site name.
   syntax differ per agent: kit README, "Connect a site".
 - Run `bash <skill-dir>/scripts/doctor.sh` from the site folder at the start
   of a build (Phase 0 gate).
+- A site folder uses the site's own MCP address (`/mcp/<slug>`). If the
+  `blocofy` tools you have ask for a `site` argument or offer `list_sites`,
+  you are on the account address (`mcp.blocofy.com/mcp`), connected through
+  the person's AI app: name the site in every call and follow
+  `references/auth-tokens.md`, "Two MCP addresses".
 
 ## 1. Operation → channel matrix
 
