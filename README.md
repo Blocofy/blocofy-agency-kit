@@ -64,7 +64,7 @@ aşağıda ve İngilizce: [Install the skills](#install-the-skills), [Connect a 
 | Need | Why | Where |
 |---|---|---|
 | An agent that loads Agent Skills and can connect to an MCP server | it reads the skills and does the work | see the table in the next section |
-| A Blocofy site you can sign in to | the kit builds on it. You need the permission to edit the theme; ask the site owner if you do not have it | https://blocofy.com |
+| A Blocofy site you can sign in to | the kit builds on it. The browser sign-in is open to the site's owner and to a partner agency's team on that site; other team members cannot approve it | https://blocofy.com |
 | Node 22.20 or newer | the universal installer needs it, and it also covers the Blocofy CLI and the QA scripts | https://nodejs.org |
 | The Blocofy CLI, 0.19 or newer | connects the folder, sends theme files and images | `npm i -g @blocofy/cli` |
 | `curl`, `bash` | the helper scripts | preinstalled or from your package manager (`brew`, `apt`, `winget`). On Windows use Git Bash or WSL: the commands in this file are bash |
@@ -338,7 +338,8 @@ The rest is the maintainers' advice, not something an agent or Blocofy
 enforces:
 
 - One writer at a time. Do not run two agents in the same site folder at once.
-- Each person signs in with their own Blocofy account, on their own machine. A
+- Each person signs in with their own Blocofy account, on their own machine (the
+  site's owner, or a member of the partner agency's team on that site). A
   theme work belongs to the person and the agent connection that started it, so
   finish it before you hand the site over. If you cannot, the next person starts
   a new work from the committed files.
