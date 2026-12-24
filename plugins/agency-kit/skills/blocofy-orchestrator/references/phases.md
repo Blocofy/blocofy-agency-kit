@@ -21,13 +21,16 @@ comp" or `.blocofy-build/concept/comp/`, read the signed-off prototype.
 ## Phase 0 — Bootstrap
 
 - From the site folder run
-  `bash <skill-dir>/../blocofy-platform/scripts/doctor.sh` (env, CLI, API;
+  `bash <skill-dir>/../blocofy-platform/scripts/doctor.sh` (CLI, sign-in, folder, MCP address;
   `<skill-dir>`: `SKILL.md`, Terms).
-  It names the site the API key belongs to: read that name back to the human
+  Then call `get_site` (MCP). Both must name the same site: read that name back to the human
   and get a yes that it is the right site before anything is written. If the
   doctor fails, or the tools of the `blocofy` MCP server are not available, stop: show the
   output and point the human at the kit README, "Connect a site". Do not
-  work around a missing credential.
+  work around a missing sign-in and do not ask for a key.
+- Ask whether "Yayınla" was ticked when the MCP sign-in was approved
+  (`blocofy-platform`, top flow, step 1). If not, it is renewed now, before a
+  theme work exists.
 - `blocofy` MCP server: `read_site_dna` (brand truth), `site_status`
   (instances, page split).
 - Check that the five sibling kit skills are present (`SKILL.md`, Terms).
@@ -36,13 +39,12 @@ comp" or `.blocofy-build/concept/comp/`, read the signed-off prototype.
   `claude plugin install gsap-skills@gsap-skills`). Not a blocker: without
   them, use GSAP's own documentation. Phases 1 and 2 have no skill
   prerequisite.
-- Create `.blocofy-build/` (+ `session/` under gitignore) and STATE.md.
+- Prepare the folder (`SKILL.md`, Step 0) and write STATE.md.
 - **Theme provenance gate** (SKILL.md): decide continue / takeover /
   greenfield from STATE.md + `blocofy status`; write `themeOrigin` into
   STATE.md. Greenfield explicitly means: skeleton copy, NOT a pull of the
   platform default.
-- Flag hygiene problems found on the way (e.g. a literal token in an agent MCP
-  config file).
+- Pass on the doctor's warnings about leftovers of the old key-based setup.
 
 ## Phase 1 — Brief & discovery
 
@@ -96,8 +98,7 @@ Full procedure, tables and gate: `concept-process.md`. In short:
 - **Independent review** by a separate agent that did not work on the
   concept (`SKILL.md`, Terms). Record in STATE.md whether the review was
   independent.
-- Sync a human-readable summary into the server Site DNA (platform channel
-  matrix: `update_site_dna` or REST PATCH) so the concept survives machines.
+- Sync a human-readable summary into the server Site DNA (`update_site_dna`, MCP) so the concept survives machines.
   If the server record is not empty, show the human what would be replaced
   and wait for a yes (`blocofy-platform` `references/live-writes.md`).
 - Gate: `concept-process.md` → Gate.
@@ -113,8 +114,8 @@ should be "like" an approved one follows `concept-process.md` → New area.
   static settings, a collection (the contract's `fields`, sent to the
   platform as `field_schema`), a form, or globals.
 - Design collections editor-first (labels, field types, content_page routes).
-- Write `content-model.json`; create/patch collections via platform recipes
-  (full-schema replace rule!). A new collection is safe to create. Changing
+- Write `content-model.json`; create/patch collections over MCP
+  (`create_collection`, `update_collection`; full-schema replace rule!). A new collection is safe to create. Changing
   an existing collection's schema, a menu the live theme uses, a form or a
   site setting is a write with no preview: use the stop in `blocofy-platform`
   `references/live-writes.md`. Gate: no section left with "TBD" data source.
@@ -127,12 +128,9 @@ should be "like" an approved one follows `concept-process.md` → New area.
   theme and is what the human approves in Phase 7.
 - Honor `themeOrigin` from STATE.md:
   - `skeleton` → fresh local dir from theme-kit skeleton, pushed into the
-    work with `blocofy theme push <dir> --draft --work <wk_…>`. Run it with
-    `--dry-run` first: it lists what is created, updated and left over from
-    the copied theme. Whether leftover files can be removed in the same push
-    (`--prune`) depends on the CLI version: read `blocofy theme push --help`,
-    try `--dry-run --prune`, and if it is refused leave them and note it in
-    NOTES.md.
+    work with `blocofy theme push theme --draft --work <wk_…> --prune`. Run it
+    with `--dry-run` first: it lists what is created, updated and removed.
+    `--prune` removes the old theme's files from the work's copy only.
   - `existing:<handle>` → work in the recorded theme dir (pull that theme
     if missing locally) and push into the work the same way.
 - Load the `blocofy-theme-kit` skill: tokens from DNA → port the approved
@@ -152,11 +150,13 @@ should be "like" an approved one follows `concept-process.md` → New area.
 
 - The home page already carries its real content from Phase 4; this phase
   covers the inner pages, entries and remaining media.
-- Page documents for the draft instance's own page copies (platform
-  pages-documents.md; document-PATCH-alone rule).
+- Page documents for the work's own page copies, over MCP (platform
+  pages-documents.md; the document goes on its own). Copies with no place on
+  the new site are set to draft and listed for the human.
 - Real copy from brief sources; migrate existing client content where owned.
 - `blocofy-media` set list per family (from content, `asset-system.md`) →
-  generate → register in `media-registry.json` → upload → wire CDN URLs.
+  generate → register in `media-registry.json` → upload
+  (`blocofy media upload`) → wire CDN URLs.
 - Gate: grep for placeholder markers returns nothing; every media URL is
   on the site's CDN.
 
@@ -168,7 +168,8 @@ should be "like" an approved one follows `concept-process.md` → New area.
 
 ## Phase 7 — Publish & retro
 
-- Present the readiness checklist result and the preview link.
+- Present the readiness checklist result, the preview link (created after the
+  last change) and the list of pages that will close.
 - Go live through the platform approval flow (`blocofy-platform`, theme works):
   request approval and give the user the approval link; a person approves.
   The agent never runs `theme publish`, `publish_theme` or `apply_release`

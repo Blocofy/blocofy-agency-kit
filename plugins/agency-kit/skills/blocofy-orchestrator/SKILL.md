@@ -1,7 +1,7 @@
 ---
 name: blocofy-orchestrator
 description: Use when starting a new website on Blocofy CMS or resuming a site build that has a .blocofy-build/STATE.md (TR - yeni site kur, sıfırdan site, siteyi kurmaya devam, hangi adımdayız, konsept seç, tasarım yönü; ASCII - sifirdan site, hangi adimdayiz, konsept sec), choosing or revising a site's concept and design direction, or when unsure which Blocofy skill applies to a request.
-compatibility: Needs the other five kit skills installed beside it, a Blocofy site and its keys, bash, curl, jq, Node 22.20+, network access; the blocofy MCP server and the blocofy CLI. Uses separate agents (subagents) where the agent has them. Written for any Agent Skills client; tested in Claude Code.
+compatibility: Needs the other five kit skills installed beside it, a Blocofy site, a site folder connected with `blocofy agent setup`, bash, curl, Node 22.20+, network access; the blocofy MCP server and the blocofy CLI. Uses separate agents (subagents) where the agent has them. Written for any Agent Skills client; tested in Claude Code.
 ---
 
 # Blocofy Site Orchestrator
@@ -12,9 +12,9 @@ bar it holds is `references/creative-direction.md`.
 
 ## Terms
 
-- **Site folder**: the one folder that holds this site's `.env.local`, the
-  agent's MCP config, `AGENTS.md` (or `CLAUDE.md`), `.blocofy-build/` and the
-  theme. The agent is started there and every command is run from there.
+- **Site folder**: the one folder connected to this site. It holds
+  `.blocofy/project.json`, the agent's MCP config, `AGENTS.md` (or
+  `CLAUDE.md`), `.blocofy-build/` and the theme. The agent is started there and every command is run from there.
 - **`<skill-dir>`**: the folder this SKILL.md was loaded from. Your agent shows
   it when it loads the skill; if it does not, find it with
   `find ~ . -maxdepth 6 -type d -name blocofy-orchestrator -path '*skills*' 2>/dev/null | head -1`.
@@ -38,12 +38,24 @@ bar it holds is `references/creative-direction.md`.
 ## Step 0 — Resume protocol (always)
 
 1. Read `.blocofy-build/STATE.md` in the site folder.
-   - Missing → this is a new build: create `.blocofy-build/`, write STATE.md
+   - Missing → this is a new build: prepare the folder (below), write STATE.md
      from `references/contracts/build-state.md`, start Phase 0.
    - Present → resume at the first phase whose exit gate is unmet. Re-read the
      phase's input artifacts from disk — **never trust conversation memory
      over the artifact files.**
-2. Check `contractVersion` in artifacts against `references/contracts/`;
+2. **Prepare the folder** (new build only). `blocofy agent setup` connects the
+   folder; the files in it are yours to add. Create only what is missing and
+   never change a file that is there:
+   - `AGENTS.md` from `<skill-dir>/../blocofy-platform/assets/site-template/`;
+     in Claude Code also `CLAUDE.md` from there. If `AGENTS.md` exists, show the
+     person the template's points it lacks and let them decide.
+   - `.gitignore`: add the lines of the template's `gitignore` that are missing.
+   - `.blocofy-build/` and `theme/`; `package.json` with `{"private": true}` (the
+     QA scripts install Playwright here).
+   - Gemini CLI reads `AGENTS.md` only when `.gemini/settings.json` has
+     `"context": {"fileName": ["AGENTS.md", "GEMINI.md"]}`; if it is missing,
+     propose adding it.
+3. Check `contractVersion` in artifacts against `references/contracts/`;
    on mismatch, stop and reconcile before proceeding.
 
 ## Single-task mode (bypass)
@@ -53,7 +65,7 @@ route directly — do not bootstrap state for one-off work:
 
 | Request smells like | Route to |
 |---|---|
-| API/CLI mechanics, tokens, publish, pages | `blocofy-platform` |
+| MCP/CLI mechanics, sign-in, publish, pages | `blocofy-platform` |
 | a section/theme change | `blocofy-theme-kit` |
 | an image/video | `blocofy-media` |
 | "verify / test / is it ready" | `blocofy-qa` |
@@ -95,7 +107,7 @@ contract artifact) → verify exit gate → update STATE.md → report.
 | 4 | Theme build | `blocofy-theme-kit` (+ the GSAP skills for motion depth, when installed) | theme dir pushed into a **theme work** | per-section checklist green; home page on the preview matches the approved comp with real copy, real media and motion |
 | 5 | Content & media | `blocofy-media` + `blocofy-platform` (pages-documents.md) | inner pages + entries + remaining media on the draft instance | zero placeholders; all media on the site's CDN |
 | 6 | QA | `blocofy-qa` | QA report in NOTES.md | page/responsive/reduced-motion sweeps green |
-| 7 | Publish & retro | `blocofy-platform` theme-work approval flow — **a person approves; the agent never publishes** | live site; retro notes | `work-pages.py <theme>` clean before approval; work `published`; post-publish smoke green on every route; lessons promoted |
+| 7 | Publish & retro | `blocofy-platform` theme-work approval flow — **a person approves; the agent never publishes** | live site; retro notes | page check clean before approval (`blocofy-platform`, top flow); work `published`; post-publish smoke green on every route; lessons promoted |
 
 ## Routing rules
 

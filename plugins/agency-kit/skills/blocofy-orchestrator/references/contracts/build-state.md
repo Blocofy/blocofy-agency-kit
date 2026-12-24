@@ -9,9 +9,10 @@ contractVersion: 1
 updated: YYYY-MM-DD HH:MM
 
 ## Target
-- Theme work: <wk_… or "not started">   ← every theme write goes into it
+- Theme work: <wk_… or "not started">   ← started over MCP; every theme write goes into it
 - Draft theme instance: <handle of the work's theme, or "not created">
-- Theme dir: <path>
+- Theme dir: theme/
+- Pages that close when this goes live: <URLs shown to the human, or "none">
 - themeOrigin: skeleton | existing:<handle>   ← provenance gate decision
 
 ## Phases

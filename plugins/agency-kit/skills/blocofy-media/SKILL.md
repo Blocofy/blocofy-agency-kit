@@ -1,7 +1,7 @@
 ---
 name: blocofy-media
 description: Use when generating, replacing or extending images or video for a Blocofy site (TR - görsel üret, video üret, medya, kapak görseli, arka plan, görsel seti; ASCII - gorsel uret, video uret, kapak gorseli), planning an image set or series (objects, scenes, covers), choosing an image or video model, or uploading generated media to the Blocofy media library.
-compatibility: Needs an image-generation MCP server (tool and model names are those of the Freepik/Magnific server; map them for another generator), a Blocofy site and its keys, curl and network access. Generation costs credits. Written for any Agent Skills client; tested in Claude Code.
+compatibility: Needs an image-generation MCP server (tool and model names are those of the Freepik/Magnific server; map them for another generator), a site folder connected with `blocofy agent setup`, the blocofy CLI 0.19+, curl and network access. Generation costs credits. Written for any Agent Skills client; tested in Claude Code.
 ---
 
 # Blocofy Media Pipeline
@@ -10,8 +10,8 @@ Every visual on a client site is either (a) the client's own asset or
 (b) generated fresh for them. Never hotlink third-party or demo media into
 anything that could ship; never leave generation-service URLs in documents.
 
-Terms: the **site folder** is the one folder that holds this site's
-`.env.local` and `.blocofy-build/`; the agent works there. Other skills are
+Terms: the **site folder** is the one folder connected to this site, with
+its `.blocofy-build/`; the agent works there. Other skills are
 named plainly ("load the `blocofy-platform` skill"); some agents show a
 prefix, for example `agency-kit:blocofy-platform` in Claude Code.
 
@@ -56,7 +56,8 @@ prefix tool names differently, so match on the bare name.
    and wait for a yes. Record the answer in `.blocofy-build/NOTES.md`; it
    holds for that kind of material for the rest of the project.
 4. **Self-host everything**: download the result, upload to Blocofy media
-   (`blocofy-platform` skill, `references/media.md` — MIME flag mandatory), use
+   with `blocofy media upload` (`blocofy-platform` skill, `references/media.md`;
+   the file is public at once), use
    the site's CDN URL.
 5. **Truthfulness**: a generated image never stands in for something that
    exists: the client's products or packaging, team, premises, certificates,

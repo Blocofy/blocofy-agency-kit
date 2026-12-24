@@ -1,7 +1,7 @@
 ---
 name: blocofy-theme-kit
 description: Use when writing or editing Blocofy theme files - layout, section, partial, asset in Liquid, CSS, JS (TR - tema yaz, section oluştur, bölüm ekle, tema iskeleti, üstbilgi, altbilgi, chrome, header footer; ASCII - section olustur, bolum ekle, ustbilgi, altbilgi) - starting a theme from the skeleton, adding or fixing a section or its {% schema %}, mapping design-dna.json to CSS tokens, header/footer chrome, fonts, motion, or a section's accessibility.
-compatibility: Needs a Blocofy site and its keys, the blocofy CLI (Node 22.20+), curl and network access; reads .blocofy-build/design-dna.json written by blocofy-orchestrator. Written for any Agent Skills client; tested in Claude Code.
+compatibility: Needs a site folder connected with `blocofy agent setup`, the blocofy CLI 0.19+ (Node 22.20+), curl and network access; reads .blocofy-build/design-dna.json written by blocofy-orchestrator. Written for any Agent Skills client; tested in Claude Code.
 ---
 
 # Blocofy Theme Kit
@@ -10,8 +10,8 @@ How to write Blocofy themes with this kit. Input: `.blocofy-build/design-dna.jso
 (contract owned by blocofy-orchestrator). Output: a theme directory pushed into
 a theme work via `blocofy-platform` recipes.
 
-Terms: the **site folder** is the one folder that holds this site's
-`.env.local`, `AGENTS.md` (or `CLAUDE.md`), `.blocofy-build/` and `theme/`;
+Terms: the **site folder** is the one folder connected to this site, with
+its `AGENTS.md` (or `CLAUDE.md`), `.blocofy-build/` and `theme/`;
 the agent works there. **`<skill-dir>`** is the folder this SKILL.md was
 loaded from (your agent shows it when it loads the skill; if not:
 `find ~ . -maxdepth 6 -type d -name blocofy-theme-kit -path '*skills*' 2>/dev/null | head -1`).
@@ -106,10 +106,8 @@ Code.
    `references/motion-adapter.md` (for depth consult the GSAP skills when
    installed, from greensock/gsap-skills: `gsap-scrolltrigger` for pin/scrub,
    `gsap-performance` before shipping; otherwise GSAP's own documentation).
-5. Push into the theme work (`blocofy theme push <dir> --draft --work <wk_…>`
-   for a work started with the CLI; for a work started over MCP the CLI is
-   refused, so use `python3 <platform-skill-dir>/scripts/push-rest.py <theme handle>`;
-   `blocofy-platform`), then iterate
+5. Push into the theme work (`blocofy theme push theme --draft --work <wk_…>`;
+   when to add `--prune`: `blocofy-platform`, top flow), then iterate
    with `blocofy theme dev`: its local view on `127.0.0.1` renders your local
    files with the draft's saved content, collection detail (dynamic template)
    pages included. Per-page preview links are for showing a page to someone
@@ -121,7 +119,7 @@ Code.
 |---|---|
 | `references/section-anatomy.md` | Liquid + `{% schema %}` patterns, settings/blocks/presets, bindable fields, alias sections |
 | `references/css-tokens.md` | design-dna.json → `:root` token mapping table, self-hosted font rules |
-| `references/chrome-pattern.md` | header/footer groups, position:0 prepend, PATCH/DELETE, `partial/header\|footer` fallback, JS dedupe, legacy alias strategy |
+| `references/chrome-pattern.md` | header/footer groups, order, update and remove, `partial/header\|footer` fallback, JS dedupe, legacy alias strategy |
 | `references/motion-adapter.md` | what `motion.intensity` and `motion.smooth_scroll` switch on, hidden-state failsafe, Lenis↔ScrollTrigger bridge, CDN integrity rule, entrance/scrub/pin/counter/marquee recipes, video autoplay policy |
 | `references/a11y-nojs.md` | reduced-motion contract, no-JS fallbacks, native UI primitives (dialog/popover/forms), contrast and focus rules |
 | `references/section-checklist.md` | per-section definition of done |

@@ -14,10 +14,10 @@ Her kart aynı çerçeveyi izler: **Giriş** (başlamak için ne doğru olmalı)
 
 **Yapılacaklar**
 - Proje dizini, git, `.gitignore` (`.env*`, `session/`, `dist/` gerekiyorsa).
-- `.env.local` (izin 600). Anahtarlar en az yetkiyle; ajanın MCP yapılandırma dosyası (`.mcp.json`, `.codex/config.toml`, `.gemini/settings.json`, …; ajana göre dosya ve yazım: kit README, "Connect a site") anahtarı yalnız ortam değişkeninden okur, literal token yasak.
+- Site klasörü bağlanır: kişi kendi terminalinde `npx @blocofy/cli agent setup . --site <site> --agent <ajan>` komutunu çalıştırır, sonra ajanın MCP girişini tarayıcıda "Yayınla" işaretli olarak onaylar (kit README, "Connect a site"). Anahtar istenmez.
 - `STATE.md`, `decisions.md`, `open-questions.md` şablondan açılır.
 - Intake soruları: karar vericiler ve onay kanalı; marka varlıkları (logo, kılavuz, font lisansları); içerik kaynakları (katalog, Excel/ERP, mevcut site, hiçbiri); mevcut alan adı ve barındırma; hukuki gereksinim (KVKK, GDPR, sektör); analitik/pazarlama araçları; bütçe (efor, AI medya); hedef tarih.
-- Hedef platform biliniyorsa doctor çalışır (Blocofy: site klasöründen `bash <skill-dir>/../blocofy-platform/scripts/doctor.sh`; `<skill-dir>` için `../SKILL.md` Terimler). API istemcisinin WAF/CDN tarafından engellenmediği doğrulanır.
+- Hedef platform biliniyorsa doctor çalışır (Blocofy: site klasöründen `bash <skill-dir>/../blocofy-platform/scripts/doctor.sh`; `<skill-dir>` için `../SKILL.md` Terimler). `get_site` (MCP) ile doctor aynı siteyi göstermelidir.
 - Çok dilli sitede **platformun ikinci bir dili etkinleştirebildiği şimdi doğrulanır** (plan, belge ve salt okuma ile). Hangi diller olacağı burada değil Faz 2'de kararlaştırılır; kararlaştırılan diller Faz 8'in başında etkinleştirilip doğrulanır. Doğrulamak için deneme etkinleştirmesi gerekiyorsa bu bir site ayarı yazımıdır: Blocofy'da `blocofy-platform` `references/live-writes.md` durağıyla, açık onayla yapılır. Etkinleştirilemiyorsa engel `open-questions.md`'ye yazılır; tema ve içerik modeli dil-bağımsız ilerler.
 
 **Çıktı:** `STATE.md` (mod henüz `undecided`), `decisions.md`, `open-questions.md`.
@@ -223,7 +223,7 @@ Her kart aynı çerçeveyi izler: **Giriş** (başlamak için ne doğru olmalı)
 **Yapılacaklar**
 - `handover.md` (şablon): editör paneli rehberi, erişimler, bilinen sınırlar (müşteri diliyle), destek kapsamı.
 - 30–60 dk kayıtlı editör eğitimi.
-- Ajans anahtarları döndürülür; test alıcıları ve geçici erişimler kaldırılır.
+- Ajansın CLI ve MCP bağlantıları ile varsa eski anahtarları kapatılır; test alıcıları ve geçici erişimler kaldırılır.
 - **Prototip kararı** (`change-control.md`): varsayılan arşiv.
 - 30. gün: 404 raporu, dizin kapsama, saha performans verisi.
 - Retro: işe yarayanlar/yaramayanlar; kalıcı dersler bu skill'e ya da adapter'a PR, platform hataları yeniden test tarifiyle known-issues'a.

@@ -13,7 +13,7 @@ lines, then wait for a yes in the conversation:
 2. **Where** it shows (which live pages, or "nowhere visible, but stored").
 3. **When**: "the moment I save; there is no preview".
 4. **Undo**: how it is reversed, or "cannot be undone". For a replace-on-save
-   write (entry data, collection schema, settings, forms), GET the record first,
+   write (entry data, collection schema, settings, forms), read the record first,
    save it to `.blocofy-build/backups/<date>-<what>.json` and name that file
    here.
 
@@ -44,10 +44,12 @@ back and tell the human what is now live.
 - Files, settings and pages written into a **theme work** or a draft theme:
   the approval flow in `SKILL.md` is their stop.
 - Publishing a page that belongs to a draft theme (visitors only see pages of
-  the live theme). Confirm the page's theme first; `api.sh` asks for
-  `LIVE_WRITE_OK=1` on every publish call because the path does not show it.
+  the live theme). Confirm the page's `theme_instance` first: `publish_page`
+  takes only the page id and does not say which theme it belongs to.
 - Revoking a preview link (it only ends a link you created).
-- Uploading to the media library (additive, not shown anywhere until wired).
+- Uploading to the media library (additive, not shown on any page until wired).
+  The file's own address is public at once, so ask first for client material
+  that is not meant to be seen.
 - Draft or unpublished entries; new collections with no page route.
 - Reads.
 

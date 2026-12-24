@@ -3,29 +3,33 @@
 ## Upload recipe
 
 ```bash
-curl -s -X POST "https://app.blocofy.com/api/v1/media" \
-  -H "Authorization: Bearer $BLOCOFY_API_TOKEN" \
-  -F "file=@hero.png;type=image/png" \
-  -F "title=Descriptive title"
+blocofy media upload hero.png --alt "What the image shows"
+blocofy media upload images/*.webp --json
 ```
 
-- **Always pass `;type=<mime>`** in `-F`. curl defaults to
-  `application/octet-stream` and the server rejects it
-  ("this file type cannot be uploaded"), most often on video/mp4.
-- Allowed: images, video, audio, PDF, office docs, and woff2 fonts
-  (`type=font/woff2`, per the platform docs). Max 50 MB.
-- **SVG upload is gated per site** (docs: staged rollout, `403
-  svg_upload_disabled` until enabled). Site logo / favicon / `og_image` never
-  accept SVG (`422 svg_not_supported_for_field`). Rasterize logos/marks to PNG
-  (2× the largest display size; separate light/dark variants if needed).
-- **Never retry `POST /media` after a 502 or network error** — not
-  idempotent, you get a duplicate file (docs).
-- Response contains `file.id` + `file.filename`.
+- **A file is public the moment it is uploaded**, before anything is
+  published. Do not upload client material that is not meant to be seen.
+- `--alt` takes one file at a time. For many files, set the text afterwards
+  with `update_media` (MCP).
+- `--json` prints `id` and `url` per file: write them to
+  `.blocofy-build/media-registry.json` at once, so nothing is uploaded twice.
+- Files are sent one by one; if one fails the rest still go and the exit code
+  is 1. Send only the failed ones again, after the check below.
+- **Never repeat an upload blind after a 502 or a network error.** Look in
+  `list_media` first: the file may already be there, and a repeat makes a
+  duplicate.
+- The command sends images, video and PDF. An image already on the web, or
+  attached to the chat, goes through `upload_media` (MCP) with `alt`. Fonts
+  (woff2) and office files: the person adds them in the panel's media library.
+- **SVG upload is gated per site** (`svg_upload_disabled` until enabled). Site
+  logo / favicon / `og_image` never accept SVG
+  (`svg_not_supported_for_field`). Rasterize logos/marks to PNG (2× the largest
+  display size; separate light/dark variants if needed).
 
 ## CDN URL pattern
 
 ```
-$BLOCOFY_URL/cdn/<file.id>/<filename>
+https://<site URL>/cdn/<file.id>/<filename>
 ```
 
 Use these self-hosted URLs in section settings and page documents — never
@@ -69,13 +73,3 @@ document.addEventListener('error', function (e) {
 - **After publish:** cache-warm pass — fetch each rendered page, collect every
   `src`, `srcset` candidate and `data-img`-style lazy URL, GET each once and
   report non-200s. Re-run until zero failures before calling the launch done.
-
-## MIME quick table
-
-| Ext | type= |
-|---|---|
-| .png | image/png |
-| .jpg/.jpeg | image/jpeg |
-| .webp | image/webp |
-| .svg | image/svg+xml (gated per site; never for logo/favicon/og) |
-| .mp4 | video/mp4 |

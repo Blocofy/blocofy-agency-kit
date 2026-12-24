@@ -1,8 +1,7 @@
 # Chrome pattern (site-wide header/footer)
 
 Chrome groups belong to the theme instance and are shared by every page.
-The platform offers add, read, update and delete (`PATCH` / `DELETE
-/themes/{id}/chrome/{group}/{sectionId}`, per docs; see platform
+The platform offers add, read, update and remove over MCP (see platform
 `themes-instances.md`). Older instances may still carry prepended duplicates,
 and add can fail outright for some sections, so keep the dedupe guard and the
 partial fallback below.
@@ -14,11 +13,11 @@ partial fallback below.
 2. New drafts inherit the previous theme's chrome entries (by type name).
    Ship **silent alias sections** for those legacy type names so nothing
    renders as an error (see section-anatomy).
-3. Add your real chrome via REST with `position: 0` (prepend):
-   `POST /themes/{id}/chrome {area, type, settings, blocks, position: 0}`
-   (the MCP tool appends — order is not guaranteed; prefer REST).
-   To change it later, `PATCH …/chrome/{group}/{sectionId}` instead of
-   prepending a copy (verified 2026-11-30). Every block in the body needs a
+3. Add your real chrome with `add_chrome_section {instance: <work.theme>,
+   area, type, settings, blocks}`. It goes to the end; move it first with
+   `update_chrome_section {…, position: 0, expected_version}` (verified
+   2026-12-24).
+   To change it later, use `update_chrome_section` instead of adding a copy. Every block in the body needs a
    stable, unique `id`; a block without one is refused. Keep the chrome
    body in a committed file (e.g. `.blocofy-build/theme-src/data/chrome.py`)
    so the ids survive the next change.

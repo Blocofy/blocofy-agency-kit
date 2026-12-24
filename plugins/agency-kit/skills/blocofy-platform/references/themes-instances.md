@@ -7,7 +7,7 @@
 - Creating a draft clones the current pages into draft-owned copies. The
   renderer resolves `theme_instance == live_theme_instance` — so anything you
   publish *inside a draft instance* stays invisible to visitors.
-- A page's `theme_instance` is not writable via PATCH. To stage content for a
+- A page's `theme_instance` cannot be changed later. To stage content for a
   new theme, edit the draft instance's own page copies (list pages and match by
   `theme_instance` handle), never the live instance's pages.
 
@@ -22,20 +22,24 @@ into a theme work; the orchestrator's provenance gate
 
 ## Build flow (safe default)
 
-```bash
-blocofy theme work start <dir> --intent "<what this work is for>"   # prints wk_…; saved in .blocofy/local.json
-blocofy theme push <dir> --draft --work <wk_…> --dry-run          # what would change, nothing written
-blocofy theme push <dir> --draft --work <wk_…>                    # write into the work
-blocofy theme dev <dir> --port 3030                               # local view of the draft, saves sync to it
-blocofy theme work request-approval <wk_…> --open --wait          # a person approves; exit 0 = published
+```text
+start_theme_work { intent, idempotency_key }                       MCP: wk_…, work.theme
+blocofy theme work resume <wk_…>                                   saves the work in the folder
+blocofy theme push theme --draft --work <wk_…> --prune --dry-run   what would change, nothing written
+blocofy theme push theme --draft --work <wk_…> --prune             write into the work
+blocofy theme dev theme                                            local view of the draft
+pages, page check, preview link, approval                          MCP: order and rules in SKILL.md
 ```
 
 A work is a private copy of the current live theme, so a brand-new theme and
-a one-line fix use the same five lines. The work belongs to the login or key
-that started it: start it and push to it with the same credentials (pushing
-needs both the theme-file and the API access of that site). Going live is the
-person's approval, never a CLI step by the agent; see the decision table in
-`SKILL.md`.
+a one-line fix use the same steps. It belongs to the MCP connection that
+started it; the same person's CLI sign-in may write files into it. Going live
+is the person's approval, never a CLI step by the agent.
+
+**Changing an existing theme.** The folder must hold the whole theme before a
+`--prune` push. If `theme/` is missing or old, pull it first
+(`blocofy theme pull theme`) and read the `--dry-run` plan: files you did not
+mean to remove must not be in it.
 
 `blocofy theme push <dir> --draft --name "…"` without a work creates a "CLI
 draft" that only a person can publish from the panel. It has no approval
@@ -54,17 +58,18 @@ link, so the kit does not use it.
 
 ## Chrome (site-wide header/footer groups)
 
-- Read: `GET /themes/{id}/chrome`. Add: `POST /themes/{id}/chrome`
-  `{area: "header"|"footer", type, settings, blocks, position}`.
-- `position: 0` prepends (REST only; the MCP tool appends and has no position
-  guarantee).
-- Update (verified 2026-11-30) / delete (per docs, not yet exercised): `PATCH` / `DELETE
-  /themes/{id}/chrome/{group}/{sectionId}` (MCP `update_chrome_section` /
-  `remove_chrome_section`). PATCH merges `settings` (a `null` key deletes it),
-  replaces `blocks` (**every block needs a stable `id`**, else 422), moves with `position`; pass `expected_version` to reject
-  stale writes. Section ids come from `GET …/chrome` (`list_chrome_sections`).
-- **Add can fail for a blockless section** (2026-10-31, REST and MCP alike):
-  `POST` without `blocks` → 422, with `blocks: []` → 500. Don't block the build
+- Read: `list_chrome_sections {instance}`. Add: `add_chrome_section
+  {instance, area: "header"|"footer", type, settings, blocks}`.
+- **Order:** a new section goes to the end. To put it first, add it, read the
+  section ids and the version with `list_chrome_sections`, then
+  `update_chrome_section {instance, area, section_id, position: 0,
+  expected_version}` (worked 2026-12-24; `position: 0` in the add call was
+  ignored that day).
+- `update_chrome_section` merges `settings` (a `null` key deletes it) and
+  replaces `blocks` (**every block needs a stable `id`**, otherwise it is
+  refused). `expected_version` rejects stale writes.
+  `remove_chrome_section` removes one.
+- **Add can fail for a blockless section** (2026-10-31). Don't block the build
   on it — use the platform fallback below.
 - **Fallback:** an empty header/footer group renders `partial/header` /
   `partial/footer` (if the theme ships them) into `header_html` /
@@ -73,7 +78,7 @@ link, so the kit does not use it.
   nothing visible (theme-kit chrome pattern).
 - The fallback renders only when the group is **empty**. Inherited legacy
   entries (rendered by silent alias sections) keep it non-empty and the header
-  disappears → remove them (`DELETE …/chrome/{group}/{sectionId}`) first.
+  disappears → remove them (`remove_chrome_section`) first.
 - New drafts inherit the live theme's chrome entries **by type name**. If your
   theme lacks those legacy types, visitors of a published theme would see
   "unknown section" boxes → ship silent alias sections (theme-kit).
@@ -85,8 +90,8 @@ link, so the kit does not use it.
   or has `has_unpublished_changes: true`, inside the work goes live empty or
   stale when the work is published, and fixing it afterwards is a live write
   that needs its own approval (seen 2026-11-30). Before
-  `request_publish_approval`, run `scripts/work-pages.py <work theme> --publish`
-  until it exits 0. Publishing pages of a draft theme needs no stop.
+  `request_publish_approval`, do the page check in `SKILL.md`. Publishing pages
+  of a draft theme needs no stop.
 - `pages_split` (readiness) = published pages exist in more than one theme.
   Before go-live it is expected. After go-live it means the previous live
   theme still has published pages: list them; unpublishing or deleting them
@@ -94,6 +99,5 @@ link, so the kit does not use it.
   warning.
 - Live-instance writes need `allow_live: true` and go site-wide instantly —
   an agent never sends them; use a theme work and request approval.
-- Atomic multi-part release: `POST /releases` (theme+pages+navigation,
-  validate-first) when a coordinated cutover is needed. Applying it
+- Atomic multi-part release: `validate_release` (theme+pages+navigation) when a coordinated cutover is needed. Applying it
   (`apply_release`) is a person's step, not an agent's.
