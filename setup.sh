@@ -174,7 +174,6 @@ else
   miss "node 22.20 or newer, for the universal installer, the Blocofy CLI and the QA scripts: https://nodejs.org"
 fi
 have curl && ok "curl" || miss "curl: your OS package manager"
-have jq   && ok "jq"   || miss "jq: your OS package manager (brew install jq, apt install jq, winget install jqlang.jq)"
 if have blocofy; then ok "blocofy CLI $(blocofy --version 2>/dev/null | head -1)"; else miss "Blocofy CLI: npm i -g @blocofy/cli"; fi
 
 say "3/3  Per site (not done in this run)"
