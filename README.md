@@ -51,9 +51,11 @@ ajanınız için. Node 22.20 veya üstü gerekir.
    `npx @blocofy/cli agent setup ./sitem --site <site> --agent <ajanınız>`. `<site>`, sitenizin
    `.myblocofy.com` ile biten URL'sinin ilk parçasıdır. Komut tarayıcıyı açar, onayınızı alır ve
    klasöre ajanınızın bağlantı dosyasını yazar.
-3. **Ajanı o klasörde açın ve Blocofy bağlantısını onaylayın.** İzin ekranında **Yayınla**'yı da
-   işaretleyin; işaretlemezseniz ajan tema değişikliği hazırlayamaz. Ajan yine kendi başına yayınlamaz,
-   her tema değişikliğini önizlemeye bakıp siz onaylarsınız.
+3. **Ajanı o klasörde açın ve Blocofy bağlantısını onaylayın.** İzin ekranında iki ayrı
+   **Yayınla** kutusu vardır. **Sayfalar → Yayınla** işaretli kalsın: ajan yeni temanın sayfalarını bununla
+   hazırlar. **Tema dosyaları → Yayınla** kutusunun işaretini kaldırın: kit bunu kullanmaz. Tema
+   değişikliğini önizlemeye bakıp siz onaylarsınız. Sayfa izni teknik olarak canlı sayfaları da kapsar;
+   ajan canlıda bir şey değiştirmeden önce size sorar.
 4. **İsteğinizi yazın:** örneğin "bu müşteri için yeni bir Blocofy sitesi kur".
 
 0.6 sürümünden geliyorsanız [Moving from 0.6](#moving-from-06) bölümüne bakın. Ayrıntılı kılavuz
@@ -241,10 +243,15 @@ for the CLI and once for the agent. Blocofy's own guide is in the panel under
    stops if that file already has a different `blocofy` entry. It publishes
    nothing and can be run again.
 
-3. **Open your agent in that folder and approve its connection.** On the
-   Blocofy screen tick **Yayınla** (Publish) as well. Without it the agent
-   cannot prepare theme changes, and adding it later means starting the current
-   theme work again.
+3. **Open your agent in that folder and approve its connection.** The
+   Blocofy screen has two boxes called **Yayınla** (Publish), and both may
+   already be ticked:
+
+   - **Sayfalar → Yayınla** (Pages): keep it ticked. The agent needs it to
+     prepare the pages of a new theme. Adding it later means starting the
+     current theme work again.
+   - **Tema dosyaları → Yayınla** (Theme files): untick it. The kit does not use
+     it, and with it the agent could put a theme live without your approval.
 
    | Agent | How to sign it in | Connection file |
    |---|---|---|
@@ -265,7 +272,9 @@ for the CLI and once for the agent. Blocofy's own guide is in the panel under
 
 What the agent can and cannot do with these sign-ins: it works on drafts and
 asks you before anything visitors can see changes. A theme change goes live
-only after you have seen its preview and approved it.
+only after you have seen its preview and approved it. The Pages permission also
+covers pages that are already live: there the agent asks first because the kit
+tells it to, not because Blocofy stops it.
 
 **If something is refused**
 
@@ -293,9 +302,10 @@ build files stay as they are.
 1. Update the skills (`claude plugin update agency-kit@blocofy`, or
    `npx skills update -g`) and the CLI (`npm i -g @blocofy/cli`).
 2. Open a **new terminal** and do not load `.env.local` in it. The old
-   variables would take the place of your browser sign-in.
+   variables conflict with the folder's site and the CLI refuses to run.
 3. In your agent's connection file, delete the old `blocofy` entry. It carries
-   a header that expects the key.
+   a header that expects the key. OpenCode: also delete the lines that start
+   with `//`, or the setup command cannot read the file.
 4. Run step 2 of "Connect a site" in the same folder, then step 3.
 5. Delete the `BLOCOFY_*` lines from `.env.local`. In the panel, under *Ayarlar
    → Bağlantılar ve anahtarlar*, close the old API key and CLI token if nothing
@@ -342,7 +352,9 @@ enforces:
   site's owner, or a member of the partner agency's team on that site). A
   theme work belongs to the person and the agent connection that started it, so
   finish it before you hand the site over. If you cannot, the next person starts
-  a new work from the committed files.
+  a new work from the committed files. Pages live in the work, not in the
+  theme files: before a handover, have the agent save the page documents in the
+  folder and commit them.
 
 ## Language
 

@@ -37,9 +37,12 @@ started it; the same person's CLI sign-in may write files into it. Going live
 is the person's approval, never a CLI step by the agent.
 
 **Changing an existing theme.** The folder must hold the whole theme before a
-`--prune` push. If `theme/` is missing or old, pull it first
-(`blocofy theme pull theme`) and read the `--dry-run` plan: files you did not
-mean to remove must not be in it.
+`--prune` push. If `theme/` is missing or old, pull the **work's** copy first:
+`blocofy theme pull theme --instance <work.theme>`. Without `--instance` the
+command reads the live theme, and pushing that into a resumed work undoes what
+the work already holds. A pull overwrites local edits and leaves extra local
+files in place, so commit first. Then read the `--dry-run` plan: files you did
+not mean to remove must not be in it.
 
 `blocofy theme push <dir> --draft --name "…"` without a work creates a "CLI
 draft" that only a person can publish from the panel. It has no approval

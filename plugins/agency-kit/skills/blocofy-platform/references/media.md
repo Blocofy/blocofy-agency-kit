@@ -18,9 +18,10 @@ blocofy media upload images/*.webp --json
 - **Never repeat an upload blind after a 502 or a network error.** Look in
   `list_media` first: the file may already be there, and a repeat makes a
   duplicate.
-- The command sends images, video and PDF. An image already on the web, or
-  attached to the chat, goes through `upload_media` (MCP) with `alt`. Fonts
-  (woff2) and office files: the person adds them in the panel's media library.
+- The command sends images, video, PDF and fonts (woff2), up to 50 MB each. An
+  image already on the web, or attached to the chat, goes through
+  `upload_media` (MCP) with `alt`. Office files: the person adds them in the
+  panel's media library.
 - **SVG upload is gated per site** (`svg_upload_disabled` until enabled). Site
   logo / favicon / `og_image` never accept SVG
   (`svg_not_supported_for_field`). Rasterize logos/marks to PNG (2× the largest

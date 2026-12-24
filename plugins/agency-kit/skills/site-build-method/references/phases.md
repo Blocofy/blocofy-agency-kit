@@ -14,7 +14,7 @@ Her kart aynı çerçeveyi izler: **Giriş** (başlamak için ne doğru olmalı)
 
 **Yapılacaklar**
 - Proje dizini, git, `.gitignore` (`.env*`, `session/`, `dist/` gerekiyorsa).
-- Site klasörü bağlanır: kişi kendi terminalinde `npx @blocofy/cli agent setup . --site <site> --agent <ajan>` komutunu çalıştırır, sonra ajanın MCP girişini tarayıcıda "Yayınla" işaretli olarak onaylar (kit README, "Connect a site"). Anahtar istenmez.
+- Site klasörü bağlanır: kişi kendi terminalinde `npx @blocofy/cli agent setup . --site <site> --agent <ajan>` komutunu çalıştırır, sonra ajanın MCP girişini tarayıcıda onaylar: "Sayfalar → Yayınla" işaretli kalır, "Tema dosyaları → Yayınla" kaldırılır (kit README, "Connect a site"). Anahtar istenmez.
 - `STATE.md`, `decisions.md`, `open-questions.md` şablondan açılır.
 - Intake soruları: karar vericiler ve onay kanalı; marka varlıkları (logo, kılavuz, font lisansları); içerik kaynakları (katalog, Excel/ERP, mevcut site, hiçbiri); mevcut alan adı ve barındırma; hukuki gereksinim (KVKK, GDPR, sektör); analitik/pazarlama araçları; bütçe (efor, AI medya); hedef tarih.
 - Hedef platform biliniyorsa doctor çalışır (Blocofy: site klasöründen `bash <skill-dir>/../blocofy-platform/scripts/doctor.sh`; `<skill-dir>` için `../SKILL.md` Terimler). `get_site` (MCP) ile doctor aynı siteyi göstermelidir.

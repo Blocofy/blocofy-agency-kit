@@ -69,7 +69,7 @@ Media-library URLs (`/cdn/<id>/…`, `/assets/<id>`) written into entry `data`
 returns the id, not the URL. External URLs are stored as-is. Always render
 through `image_url`, which accepts both:
 `{{ item.data.image | image_url: 'width=800&format=webp' }}`.
-Need the URL in an API read? `?include=media` (MCP `include_media: true`)
+Need the URL when reading? `include_media: true` on `get_entry` / `list_entries`
 adds a separate `media` object; `data` keeps the id.
 
 ## Section schema types that power the editor
@@ -85,8 +85,8 @@ adds a separate `media` object; `data` keeps the id.
 ## Collection CRUD traps
 
 - `update_collection` with `field_schema` **replaces the whole schema** —
-  GET first, modify, send the FULL list, check `removed_fields: []` in the reply.
-- Entry `data` on update is also full-replace: GET → merge → PATCH.
+  read it with `get_collection` first, modify, send the FULL list, check `removed_fields: []` in the reply.
+- Entry `data` on update is also full-replace: `get_entry` → merge → `update_entry`.
 - `multi_select` values must match the declared options; add options via a
   full-schema update before writing entries that use them.
 - Collections with `content_page: true` give each entry its own routed page

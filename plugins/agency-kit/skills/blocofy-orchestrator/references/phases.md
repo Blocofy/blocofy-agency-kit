@@ -28,9 +28,10 @@ comp" or `.blocofy-build/concept/comp/`, read the signed-off prototype.
   doctor fails, or the tools of the `blocofy` MCP server are not available, stop: show the
   output and point the human at the kit README, "Connect a site". Do not
   work around a missing sign-in and do not ask for a key.
-- Ask whether "Yayınla" was ticked when the MCP sign-in was approved
-  (`blocofy-platform`, top flow, step 1). If not, it is renewed now, before a
-  theme work exists.
+- `list_theme_works` (MCP) first. Only when there is no open work to resume:
+  ask whether Yayınla was ticked under Sayfalar (Pages) when the MCP sign-in
+  was approved (`blocofy-platform`, top flow, step 2). If not, it is renewed
+  now, before a theme work exists. Never renew it while a work is open.
 - `blocofy` MCP server: `read_site_dna` (brand truth), `site_status`
   (instances, page split).
 - Check that the five sibling kit skills are present (`SKILL.md`, Terms).

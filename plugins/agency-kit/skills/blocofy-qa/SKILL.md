@@ -66,7 +66,7 @@ Two ways to see a draft; pick by route type.
   latest push. After any `theme push` or theme-settings change (logo, colors,
   contact), create a new link before re-verifying, or you'll see the old
   state and misdiagnose. Collection lists on a link show published entries only.
-- Revoke sweep links when done (`revoke_preview_link`).
+- Revoke sweep links when done (`revoke_preview_link { id, confirm: true }`).
 
 ## Motion-aware testing rules
 

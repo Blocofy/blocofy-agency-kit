@@ -30,7 +30,7 @@ Tarihli hata geçmişi `known-issues.md`'de.
 | `assets/img`, video | Medya kütüphanesi (CDN) | `.blocofy-build/media-registry.json`: anahtar → `media_id` |
 
 Kategori benzeri ikincil koleksiyonlar için editör alanı eklerken (ör. kısa ad) şema
-PATCH'i tam liste ister: önce GET, birleştir, tam `field_schema` gönder. Var olan bir
+değişikliği tam liste ister: `get_collection` ile oku, birleştir, `update_collection` ile tam `field_schema` gönder. Var olan bir
 koleksiyonun şemasını değiştirmek durak ister.
 
 ## Hat
@@ -49,7 +49,7 @@ gerektiğini söyler.
 | UI ayarları | `ui-*.json` → `config/settings_schema.json` + ayar değerleri |
 | Tema kontrolü | Ayar referansları mevcut, JSON geçerli, section'da `locale` dallanması yok |
 | Tema yazımı | Yalnız tema çalışmasına yazar (`blocofy theme push <dizin> --draft --work <wk_…>`, `blocofy-platform`); geçici hatada (5xx, `body_hash_mismatch`) en çok 2–3 kez yeniden dener |
-| Ayar yazımı | Ayarı tema çalışmasına yazar, render'ı kontrol eder; değişmediyse yeniden push eder (PS-06: önce yeniden test et) |
+| Ayar değerleri | Değerleri dosyaya hazırlar. Yazan ajandır: `update_theme_settings` (MCP) ile tema çalışmasına yazar, render'ı kontrol eder; değişmediyse yeniden push eder (PS-06: önce yeniden test et) |
 
 Hat canlıya yazmaz ve canlıya yazan bir bayrağı yoktur. Canlıya çıkış onay akışıdır:
 ajan onay ister, kişi panelde onaylar.
@@ -59,10 +59,10 @@ anahtarlarını proje yapılandırmasından okur. Varsayılan instance ya da adr
 gömülmez; eksikse script hata verir. Bir projeden diğerine kopyalanan script önce buna
 göre parametreleştirilir; gömülü proje değeri taşıyan script yeni projede çalıştırılmaz.
 
-İçerik ve medya (proje scriptleri; kitte yok):
+İçerik ve medya (script veriyi hazırlar; kayıt ve sayfayı ajan MCP ile yazar):
 - Medya: yükler, `media_id`'yi `.blocofy-build/media-registry.json`'a yazar, tekrar yüklemez. Yükleme `blocofy media upload` ile yapılır; dosya o anda herkese açılır.
-- Kayıtlar: dil başına idempotent upsert, `translation_key` ile eşleme, ilişkiler ikinci geçişte. Kayıtlar taslak yazılır; yayınlanmış kaydı oluşturmak, değiştirmek ya da silmek durak ister.
-- Sayfalar: sayfa belgelerini spec'ten, taslak temaya bağlı olarak kurar. Belge tek başına gönderilir, SEO alanları ayrı çağrıyla. Taslak temanın sayfasını yayınlamak serbesttir; canlı temadaki sayfanın yayını ve SEO alanları durak ister.
+- Kayıtlar: script `data` nesnelerini üretir, ajan `create_entry` / `update_entry` / `import_entries` ile yazar. Dil başına var olanı güncelle, yoksa oluştur; `translation_key` ile eşleme, ilişkiler ikinci geçişte. Kayıtlar taslak yazılır; yayınlanmış kaydı oluşturmak, değiştirmek ya da silmek durak ister.
+- Sayfalar: script sayfa belgelerini spec'ten üretip klasöre kaydeder, ajan `create_page` / `update_page` ile tema çalışmasına yazar. Belge tek başına gönderilir, SEO alanları ayrı çağrıyla. Taslak temanın sayfasını yayınlamak serbesttir; canlı temadaki sayfanın yayını ve SEO alanları durak ister.
 
 Eşdeğerlik: kapıların istediği kanıt ve kitte script olmadığında yedek kanıt
 `references/quality-gates.md`'de. Ölçüm render edilmiş taslak önizlemesi üzerinde,

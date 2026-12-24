@@ -17,12 +17,19 @@
 - **CLI** (`blocofy agent setup`, or `blocofy login`): theme files, local
   preview, media upload. It can write into a theme work the same person started
   over MCP. It cannot send that work for approval or publish it.
-- **MCP** (the agent opens the browser on first use): everything else. On the
-  consent screen the person ticks **Yayınla** if the agent will prepare theme
-  works. The tick does not let the agent publish alone: a person still approves
-  each work.
+- **MCP** (the agent opens the browser on first use): everything else. The
+  consent screen may show every box already ticked. Two of them are called
+  **Yayınla** (Publish):
+  - **Sayfalar → Yayınla** (Pages): keep it ticked. Publishing the pages inside
+    a theme work needs it. It also technically lets the agent publish pages of
+    the live theme; the agent asks first because this kit tells it to
+    (`live-writes.md`), the platform does not stop it.
+  - **Tema dosyaları → Yayınla** (Theme files): **untick it.** The kit never
+    uses it, and with it the agent could put a theme live without the approval
+    page. A theme work itself always needs a person's approval.
+  - A box that is not shown is not needed or not theirs to give.
 - Both are for the same person and the same site. `blocofy target` and
-  `get_site` name them.
+  `get_site` name the **site**; neither names the person, so ask.
 - A sign-in that ended is renewed by the person, in the browser. After an MCP
   renewal the old theme work is out of reach (`SKILL.md`, table).
 
@@ -70,9 +77,9 @@ The theme-change rules in `SKILL.md` are the same on both addresses.
 
 An agency machine is signed in to several sites. The folder decides which one
 the CLI uses, so run every command from the site folder and check
-`blocofy target` before the first write. A `BLOCOFY_*` variable left in the
-terminal from the old key-based setup wins over the folder: open a new terminal
-without it.
+`blocofy target` before the first write. `BLOCOFY_*` variables left in the
+terminal from the old key-based setup conflict with the folder and the CLI
+refuses to run: open a new terminal without them.
 
 ## Preview links
 

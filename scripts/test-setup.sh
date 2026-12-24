@@ -34,13 +34,15 @@ done
 fake_cli 0.19.0 1
 mkdir "$TMP/empty"; out=$(cd "$TMP/empty" && bash "$DOCTOR" 2>&1); code=$?
 check "doctor.sh in an empty folder" 1 "$code" "$out" '✗ .*\.blocofy/project\.json'
-check "doctor.sh names the missing MCP file" 1 "$code" "$out" '✗ .*\.mcp\.json'
+check "doctor.sh names the missing MCP file" 1 "$code" "$out" '⚠ .*\.mcp\.json'
 
 fake_cli 0.19.0 0
 S="$TMP/site"; mkdir -p "$S/.blocofy"
 echo '{"site_id":"s1","site_slug":"shop","platform_origin":"https://app.blocofy.com"}' > "$S/.blocofy/project.json"
 mcp() { printf '{"mcpServers":{"blocofy":{"type":"http","url":"https://app.blocofy.com/mcp/%s"%s}}}\n' "$1" "${2:-}" > "$S/.mcp.json"; }
 run() { out=$(cd "$S" && bash "$DOCTOR" 2>&1); code=$?; }
+run
+check "doctor.sh passes when the agent keeps MCP servers outside the folder" 0 "$code" "$out" '⚠ .*Windsurf'
 mcp shop; run
 check "doctor.sh in a connected folder" 0 "$code" "$out" 'DOCTOR: OK' '⚠'
 check "doctor.sh says it cannot see the MCP sign-in" 0 "$code" "$out" 'get_site'
@@ -56,6 +58,9 @@ mcp shop; fake_cli 0.18.3 0; run
 check "doctor.sh refuses an old CLI" 1 "$code" "$out" '✗ .*0\.19\.0'
 fake_cli 0.19.0 1; run
 check "doctor.sh reports a missing sign-in" 1 "$code" "$out" '✗ .*sign'
+export BLOCOFY_CONTEXT=CANARY; run; unset BLOCOFY_CONTEXT
+check "doctor.sh names the old variable as the likely cause" 1 "$code" "$out" '✗ .*BLOCOFY_CONTEXT' 'CANARY|agent setup'
+
 
 for f in "$KIT"/plugins/agency-kit/skills/blocofy-platform/assets/site-template/mcp/*.{json,jsonc,toml}; do
   ! grep -qiE 'headers|bearer|oauth|_TOKEN' "$f" || { echo "✗ template still holds a key field: $f"; fail=1; }

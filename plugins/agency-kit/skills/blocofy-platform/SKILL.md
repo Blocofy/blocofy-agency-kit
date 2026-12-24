@@ -37,20 +37,23 @@ started over MCP and the CLI pushes files into it.
 
 Every theme change, in this order:
 
-1. **Ask before starting:** "When you approved the MCP sign-in, did you tick
-   Yayınla (publish)?" If not, or if the person is unsure, have them sign the
-   agent in again first. A new sign-in is a new connection and cannot reach a
-   work an earlier one started, so asking later costs the whole work.
-2. `list_theme_works` (MCP). Resume a matching open work (`resume_theme_work`)
-   or start one (`start_theme_work` with an `idempotency_key`). Never pick a
-   work by name. Record `work.id` (`wk_…`) and `work.theme`.
+1. `list_theme_works` (MCP). A matching open work: `resume_theme_work`, and
+   do not ask anyone to sign in again, because a new sign-in cannot reach a
+   work an earlier one started. Never pick a work by name.
+2. No matching work: **ask before starting one**, "When you approved the MCP
+   sign-in, was Yayınla (Publish) ticked under Sayfalar (Pages)?" If not, or if
+   the person is unsure, have them sign the agent in again now; later it costs
+   the whole work. Which boxes: `references/auth-tokens.md`. Then
+   `start_theme_work` with an `idempotency_key`. Record `work.id` (`wk_…`) and
+   `work.theme`.
 3. `blocofy theme work resume <wk_…>` saves the work in this folder.
 4. Files: `blocofy theme push theme --draft --work <wk_…> --prune --dry-run`,
    read the plan, then the same command without `--dry-run`. A work starts as
    a copy of the live theme; `--prune` removes the files your folder does not
    have, **from the work's copy only**. The live theme does not change. For a
-   change to an existing theme, make sure the folder holds all of its files
-   first (`references/themes-instances.md`); otherwise `--prune` drops the rest.
+   change to an existing theme or a resumed work, make sure the folder holds
+   the **work's** current files first (`references/themes-instances.md`);
+   otherwise the push overwrites newer files and `--prune` drops the rest.
 5. `blocofy theme dev theme` shows the draft locally.
 6. Pages, over MCP, in the work's theme: `create_page` with
    `theme_instance: <work.theme>`, `update_page`, then `publish_page`
@@ -62,8 +65,9 @@ Every theme change, in this order:
    page of the work's theme is published with nothing pending, except the ones
    you set to draft in step 6. Give the person that list: those pages close
    when the work goes live. A page left draft by accident goes live empty.
-8. Give the preview link (`create_preview_link` with
-   `instance: <work.theme>`) **after the last file and page change**.
+8. Give the preview link **after the last file and page change**:
+   `create_preview_link` with `instance: <work.theme>` and a `page`, or
+   `kind: "browse"` for the whole site (§3).
 9. When the person says it is good: `request_publish_approval` and give them
    the approval link. If they told you in their own words to put it live,
    `publish_approved_work` with that exact sentence; it publishes only where
@@ -76,9 +80,10 @@ Every theme change, in this order:
 | Situation | Do |
 |---|---|
 | Small fix (one file, one setting) | Same flow. There is no shortcut. |
+| A change is wanted after approval was requested | The work is sealed and refuses writes. `reopen_theme_work { work_id, expected_state_version }` (the `state_version` from `get_theme_work`), make the change, give a **new** preview link, request approval again. The old approval link stops working. |
 | `work_stale` | Start a new work and re-apply the change. Never force the old one. |
 | The MCP connection was renewed (sign-in ended, or a permission was missing) | The old work is out of reach. Start a new work, push the files again from the folder, write the pages again. The person closes the old work in the panel. |
-| `work_forbidden` on a CLI push | The CLI sign-in is another person's, or the work was not started by this person's MCP sign-in (a key or the panel started it). `blocofy target` shows who is signed in. Have the same person sign in to both, or start a new work over MCP. |
+| `work_forbidden` on a CLI push | The CLI sign-in is another person's, or the work was not started by this person's MCP sign-in (a key or the panel started it). No command shows the person: ask which Blocofy account they used for each sign-in. Have the same person sign in to both, or start a new work over MCP. |
 | No shell (a chat app) | Write theme files one by one with `write_theme_asset` into `work.theme`. Tell the person it is slow and that a full theme is better built from a folder. Local images cannot be sent this way: `upload_media` takes a public URL or a file attached to the chat. |
 | `publish_theme`, `deploy_theme`, `apply_release`, live `update_appearance`, `update_theme_settings` with `allow_live`, `blocofy theme push --live`, `blocofy theme publish` | Never on your own initiative, even if the sign-in allows it. They belong to a person in the panel or an owner-named CI job. |
 
@@ -114,7 +119,8 @@ key to ask for, store or load.
 - Never ask for a key, a token or a sign-in code, and never work around a
   missing sign-in. If the person offers a key, decline it.
 - The CLI takes the site from `.blocofy/project.json`. `BLOCOFY_*` variables in
-  the terminal override that; the doctor names them.
+  the terminal, left from the old setup, conflict with it and the CLI refuses
+  to run (`TARGET_CONTEXT_CONFLICT`); the doctor names them.
 - A site folder uses the site's own MCP address (`/mcp/<slug>`). If the
   `blocofy` tools you have ask for a `site` argument or offer `list_sites`,
   you are on the account address (`mcp.blocofy.com/mcp`): name the site in
@@ -168,12 +174,13 @@ per-page link:
 ```text
 create_preview_link { "instance": "<work.theme>", "page": "<page handle>" }
 create_preview_link { "instance": "<work.theme>", "kind": "browse", "start": "<page handle>" }
-list_preview_links · revoke_preview_link
+list_preview_links · revoke_preview_link { "id": "<link id>", "confirm": true }
 ```
 
 - **Page link**: one page, 24h by default (`ttl_seconds` up to 7 days).
   Navigating to another route from it shows live content. **Browse link**: the
   person can move between the draft's pages; 1h by default, up to 30 days.
+  1h is short for a review: set `ttl_seconds` to the days the person needs.
 - The `url` is returned **once** — store it under `.blocofy-build/session/`
   (gitignored).
 - After expiry or revoke the link **silently serves live content** — check
