@@ -4,9 +4,7 @@
     "servers": {
       "blocofy": {
         "type": "remote",
-        "url": "https://app.blocofy.com/mcp/__SITE_SLUG__",
-        "oauth": false,
-        "headers": { "Authorization": "Bearer {env:BLOCOFY_API_TOKEN}" }
+        "url": "https://app.blocofy.com/mcp/__SITE_SLUG__"
       }
     }
   }

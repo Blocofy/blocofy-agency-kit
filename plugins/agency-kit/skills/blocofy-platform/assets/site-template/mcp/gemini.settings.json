@@ -1,9 +1,6 @@
 {
   "context": { "fileName": ["AGENTS.md", "GEMINI.md"] },
   "mcpServers": {
-    "blocofy": {
-      "httpUrl": "https://app.blocofy.com/mcp/__SITE_SLUG__",
-      "headers": { "Authorization": "Bearer ${BLOCOFY_API_TOKEN}" }
-    }
+    "blocofy": { "httpUrl": "https://app.blocofy.com/mcp/__SITE_SLUG__" }
   }
 }

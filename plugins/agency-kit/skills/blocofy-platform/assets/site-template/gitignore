@@ -1,4 +1,7 @@
-# Keys for this site. Never commit.
+# This person's sign-in name and current theme work.
+.blocofy/local.json
+
+# Local settings and any old key file. Never commit.
 .env
 .env.local
 .env.local.*
