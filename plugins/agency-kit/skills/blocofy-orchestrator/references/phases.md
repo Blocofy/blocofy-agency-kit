@@ -172,7 +172,8 @@ should be "like" an approved one follows `concept-process.md` → New area.
 - Present the readiness checklist result, the preview link (created after the
   last change) and the list of pages that will close.
 - Go live through the platform approval flow (`blocofy-platform`, theme works):
-  request approval and give the user the approval link; a person approves.
+  request approval and give the user the approval link, or pass on their own
+  words as that flow describes (step 9). A person approves either way.
   The agent never runs `theme publish`, `publish_theme` or `apply_release`
   itself. Smoke the live domain only after the work is `published`.
 - Retro: append lessons to `.blocofy-build/NOTES.md`; ask which lessons should be

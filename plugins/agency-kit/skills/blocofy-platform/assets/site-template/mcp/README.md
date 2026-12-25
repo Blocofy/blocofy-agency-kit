@@ -13,7 +13,7 @@ reference: the kit README, "Connect a site".
 | OpenCode | `opencode.jsonc` | `opencode.jsonc` |
 | Amp | `amp.settings.json` | `.amp/settings.json` |
 
-- `npx @blocofy/cli agent setup <folder> --site <site> --agent <agent>` writes
+- `npx @blocofy/cli@latest agent setup <folder> --site <site> --agent <agent>` writes
   the right file for you. These copies are for doing it by hand.
 - The address is per site: replace `__SITE_SLUG__` with the first part of the
   site's `.myblocofy.com` address. Restart the agent afterwards.

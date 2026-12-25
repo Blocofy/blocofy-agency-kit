@@ -37,7 +37,7 @@ Options:
                        Default: the folder this script is in.
 
 To connect a folder to a site:
-  npx @blocofy/cli agent setup <folder> --site <site> --agent <name>
+  npx @blocofy/cli@latest agent setup <folder> --site <site> --agent <name>
 
 Exit codes: 0 done, 1 a step failed, 2 a prerequisite is missing, 64 wrong arguments.
 TXT
@@ -92,7 +92,8 @@ esac
 
 if [ "$SITE_MODE" -eq 1 ]; then
   printf 'setup.sh no longer prepares a site folder. Nothing was written. Run this in your own terminal:\n' >&2
-  printf '  npx @blocofy/cli agent setup %s --site %s --agent %s\n' "${SITE_FOLDER:-<folder>}" "${SITE_SLUG:-<site>}" "$AGENT" >&2
+  [ -z "$SITE_FOLDER" ] || SITE_FOLDER="$(printf '%q' "$SITE_FOLDER")"
+  printf '  npx @blocofy/cli@latest agent setup %s --site %s --agent %s\n' "${SITE_FOLDER:-<folder>}" "${SITE_SLUG:-<site>}" "$AGENT" >&2
   printf 'It opens the browser to sign you in and asks for no key.\n' >&2
   exit 64
 fi
@@ -133,14 +134,16 @@ if [ "$AGENT" = "claude-code" ]; then
       fi
     }
     plugin_step "marketplace blocofy"        claude plugin marketplace add "$SOURCE"
+    plugin_step "marketplace up to date"     claude plugin marketplace update blocofy
     plugin_step "plugin agency-kit@blocofy"  claude plugin install agency-kit@blocofy
+    plugin_step "plugin up to date"          claude plugin update agency-kit@blocofy
     plugin_step "marketplace gsap-skills"    claude plugin marketplace add greensock/gsap-skills
     plugin_step "plugin gsap-skills"         claude plugin install gsap-skills@gsap-skills
   fi
 else
   say "1/3  Skills for $AGENT through the universal installer (source: $SOURCE)"
   printf '  The six skills, for your user account:\n'
-  printf "    npx skills add %s --skill '*' -a %s -g -y\n" "$SOURCE" "$AGENT"
+  printf "    npx skills add %q --skill '*' -a %s -g -y\n" "$SOURCE" "$AGENT"
   printf '  Motion companion (optional):\n'
   printf "    npx skills add greensock/gsap-skills --skill '*' -a %s -g -y\n" "$AGENT"
 
@@ -174,12 +177,14 @@ else
   miss "node 22.20 or newer, for the universal installer, the Blocofy CLI and the QA scripts: https://nodejs.org"
 fi
 have curl && ok "curl" || miss "curl: your OS package manager"
-if have blocofy; then ok "blocofy CLI $(blocofy --version 2>/dev/null | head -1)"; else miss "Blocofy CLI: npm i -g @blocofy/cli"; fi
+cli=""; ! have blocofy || cli="$(blocofy --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
+if [ -n "$cli" ] && [ "$(printf '0.19.0\n%s\n' "$cli" | sort -t. -k1,1n -k2,2n -k3,3n | head -1)" = "0.19.0" ]; then ok "blocofy CLI $cli"
+else miss "Blocofy CLI 0.19 or newer (found ${cli:-none}): npm i -g @blocofy/cli"; fi
 
 say "3/3  Per site (not done in this run)"
 cat <<TXT
   One site is one folder. Connect it from your own terminal:
-    npx @blocofy/cli agent setup <folder> --site <site> --agent $AGENT
+    npx @blocofy/cli@latest agent setup <folder> --site <site> --agent $AGENT
   It opens the browser to sign you in, writes the Blocofy address for your
   agent, and asks for no key.
   Full steps: README.md, "Connect a site".

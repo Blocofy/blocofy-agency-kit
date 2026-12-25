@@ -14,9 +14,8 @@ partial fallback below.
    Ship **silent alias sections** for those legacy type names so nothing
    renders as an error (see section-anatomy).
 3. Add your real chrome with `add_chrome_section {instance: <work.theme>,
-   area, type, settings, blocks}`. It goes to the end; move it first with
-   `update_chrome_section {…, position: 0, expected_version}` (verified
-   2026-12-24).
+   area, type, settings, blocks}`. It goes to the end; add
+   `position: 0` to put it first.
    To change it later, use `update_chrome_section` instead of adding a copy. Every block in the body needs a
    stable, unique `id`; a block without one is refused. Keep the chrome
    body in a committed file (e.g. `.blocofy-build/theme-src/data/chrome.py`)

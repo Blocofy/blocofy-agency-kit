@@ -3,6 +3,7 @@
 # Access is by browser sign-in (CLI and MCP); see README.md, "Connect a site".
 set -euo pipefail
 cd "$(dirname "$0")/.."
+git rev-parse --git-dir >/dev/null
 
 PATTERN='BLOCOFY_(API_TOKEN|CLI_TOKEN|TOKEN|API_KEY)|\.env\.local|api\.sh|push-rest\.py|work-pages\.py|Authorization: Bearer|bearer_token_env_var'
 P=plugins/agency-kit/skills/blocofy-platform

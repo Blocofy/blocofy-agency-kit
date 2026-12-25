@@ -9,7 +9,7 @@ Tarihli hata geçmişi `known-issues.md`'de.
 
 - Ajan canlı temaya yazmaz; `--live`, `theme publish` ve `allow_live` kullanmaz. Tema
   değişikliği bir tema çalışmasına yazılır; bir kişi önizlemeyi görür ve
-  Blocofy panelinde onaylar.
+  onaylar (`blocofy-platform`, 9. adım).
 - Önizlemesi olmayan yazımlar (yayınlanmış kayıt, koleksiyon şeması, menü, site ayarı,
   form, canlı sayfanın SEO ve yayın durumu, silme) `blocofy-platform`
   `references/live-writes.md`'deki dört satırlık durağı ister. Aşağıda "durak" bu demektir.
@@ -52,7 +52,7 @@ gerektiğini söyler.
 | Ayar değerleri | Değerleri dosyaya hazırlar. Yazan ajandır: `update_theme_settings` (MCP) ile tema çalışmasına yazar, render'ı kontrol eder; değişmediyse yeniden push eder (PS-06: önce yeniden test et) |
 
 Hat canlıya yazmaz ve canlıya yazan bir bayrağı yoktur. Canlıya çıkış onay akışıdır:
-ajan onay ister, kişi panelde onaylar.
+ajan onay ister, kişi onaylar.
 
 Proje scriptleri site adresini, instance'ı, rota listesini, dilleri ve koleksiyon
 anahtarlarını proje yapılandırmasından okur. Varsayılan instance ya da adres

@@ -37,7 +37,7 @@ back and tell the human what is now live.
 | **Forms**: recipients, fields, deletion | Site-wide; a wrong recipient sends visitors' data to the wrong person |
 | A **real form submission** as a test | Sends a notification e-mail and stores a record. Intercept the request instead (`blocofy-qa` `references/playwright-traps.md`); submit for real only on a yes, and say which record to delete afterwards |
 | **Server Site DNA** when it is not empty | Overwrites the brand record the client or another session wrote. Show the difference first |
-| **Delete**: media, pages, entries, collections, forms, theme copies in the library | Media and theme copies cannot be restored. Before deleting media, check that no live theme setting or entry still points at it |
+| **Delete**: media, pages, entries, collections, forms, theme copies in the library | Media cannot be restored. A theme deleted with `delete_theme` stays in the theme trash for 30 days (`restore_theme`). Before deleting media, check that no live theme setting or entry still points at it |
 
 ## Not in the table (no stop needed)
 

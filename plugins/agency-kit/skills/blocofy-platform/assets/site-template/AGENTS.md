@@ -33,8 +33,9 @@ This is the site folder of ONE Blocofy site. Do not use it for another site.
 - Optional: a line here that starts with `**House references:**` lists the
   agency's own sites that set the quality bar; they are read for method
   only, never copied.
-- Drafts are free. Anything visitors can see needs the person's yes. Going
-  live with a theme is their click in the Blocofy panel, never your command.
+- Drafts are free. Anything visitors can see needs the person's yes. A
+  theme goes live only with their approval, the way the `blocofy-platform`
+  skill describes, never on your own initiative.
 - Before the first write of a session, and whenever the person says they
   changed site or terminal, run the `blocofy-platform` skill's doctor script
   from this folder and read back the site name it reports.

@@ -48,7 +48,7 @@ ajanınız için. Node 22.20 veya üstü gerekir.
    `claude plugin install agency-kit@blocofy`. Diğer ajanlarda:
    `npx skills add Blocofy/blocofy-agency-kit --skill '*' -g`. CLI için: `npm i -g @blocofy/cli`.
 2. **Klasörü siteye bağlayın.** Kendi terminalinizde:
-   `npx @blocofy/cli agent setup ./sitem --site <site> --agent <ajanınız>`. `<site>`, sitenizin
+   `npx @blocofy/cli@latest agent setup ./sitem --site <site> --agent <ajanınız>`. `<site>`, sitenizin
    `.myblocofy.com` ile biten URL'sinin ilk parçasıdır. Komut tarayıcıyı açar, onayınızı alır ve
    klasöre ajanınızın bağlantı dosyasını yazar.
 3. **Ajanı o klasörde açın ve Blocofy bağlantısını onaylayın.** İzin ekranında iki ayrı
@@ -231,7 +231,7 @@ for the CLI and once for the agent. Blocofy's own guide is in the panel under
    or one you already have:
 
    ```bash
-   npx @blocofy/cli agent setup ./my-site --site <site> --agent <agent>
+   npx @blocofy/cli@latest agent setup ./my-site --site <site> --agent <agent>
    ```
 
    `<site>` is the first part of the site's `.myblocofy.com` address. Agent
@@ -283,6 +283,10 @@ tells it to, not because Blocofy stops it.
   connection file.
 - "Not signed in" for the CLI: run the command from step 2 again.
 - "Not signed in" for the agent: repeat step 3.
+- `SECRET_STORE_UNAVAILABLE` (WSL, or Linux without a desktop): the CLI found no
+  system keychain. Install `secret-tool` and use a desktop session, or add
+  `--insecure-storage` to the command from step 2; the sign-in is then kept in a
+  plain file that only your user can read.
 - The skills run shell commands that need network access. An agent that runs
   commands in a sandbox (Codex CLI does by default) must be allowed network
   access for this folder, or it will ask you to approve those commands.
@@ -333,7 +337,7 @@ to an agent. The variables the CLI reads in CI are in the
   `.gemini/settings.json`, `.codex/config.toml` and the others can all be in
   the same site folder.
 - **Add an agent later** by running the setup command again in the same folder
-  with the other name: `npx @blocofy/cli agent setup . --site <site> --agent <other agent>`.
+  with the other name: `npx @blocofy/cli@latest agent setup . --site <site> --agent <other agent>`.
   It adds that agent's connection file and leaves the others alone.
 - **`AGENTS.md` is shared.** Codex CLI, Copilot CLI, Cursor, OpenCode and Amp
   read it by their documentation. Gemini CLI reads it when
@@ -353,8 +357,8 @@ enforces:
   theme work belongs to the person and the agent connection that started it, so
   finish it before you hand the site over. If you cannot, the next person starts
   a new work from the committed files. Pages live in the work, not in the
-  theme files: before a handover, have the agent save the page documents in the
-  folder and commit them.
+  theme files: before a handover, have the agent save the page documents, the header
+  and footer sections and the theme settings in the folder and commit them.
 
 ## Language
 

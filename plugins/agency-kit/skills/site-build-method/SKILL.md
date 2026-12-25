@@ -102,7 +102,7 @@ orchestrator Phase 4 tema kurulumudur.
 | 8 Platform kurulumu | 0 Bootstrap, 1 Brief, 2 Design DNA, 3 Content model | Phase 1–3 yeniden keşif yapmaz; sözleşmelerini `capture-map.md`'den yazar. Müşterinin yön seçimi Faz 1–2 ve Faz 7 kayıtlarından gelir |
 | 9 Tema taşıma ve eşdeğerlik | 4 Theme build, 5 Content & media, 6 QA | Yöntem eşdeğerlik kapısını ekler |
 | 10 Yayın öncesi | 6 QA ve Phase 7 öncesi yayın kapısı (`blocofy-qa`) | Yöntem `references/prelaunch-checklist.md`'yi ekler |
-| 11 Yayın | 7 Publish & retro | Canlıya çıkışı bir kişi Blocofy panelinde onaylar |
+| 11 Yayın | 7 Publish & retro | Canlıya çıkışı bir kişi onaylar |
 | 12 Devir-teslim | karşılığı yok | Yalnız bu yöntem |
 
 İki durum dosyası vardır; her birinin tek yazarı olur:

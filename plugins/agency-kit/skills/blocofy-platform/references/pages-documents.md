@@ -5,11 +5,13 @@
 ```text
 { "version": 2, "sections": [
   { "id": "unique-id", "type": "SectionType", "settings": { … },
-    "blocks": [ { "type": "block-type", "settings": { … } } ],
+    "blocks": [ { "id": "unique-id-2", "type": "block-type", "settings": { … } } ],
     "hidden": false }
 ] }
 ```
 
+- Every section and every block needs its own `id`, unique in the document; a
+  document with a missing or repeated `id` is refused.
 - `type` must match a section filename in the target theme instance
   (`section/SectionType.liquid`). Unknown type renders an error box for
   visitors ("unknown section") — see theme-kit alias pattern for migrations.

@@ -37,13 +37,14 @@ started over MCP and the CLI pushes files into it.
 
 Every theme change, in this order:
 
-1. `list_theme_works` (MCP). A matching open work: `resume_theme_work`, and
+1. `list_theme_works` (MCP). A matching open work that is not `stale`: `resume_theme_work`, and
    do not ask anyone to sign in again, because a new sign-in cannot reach a
    work an earlier one started. Never pick a work by name.
 2. No matching work: **ask before starting one**, "When you approved the MCP
    sign-in, was Yayınla (Publish) ticked under Sayfalar (Pages)?" If not, or if
    the person is unsure, have them sign the agent in again now; later it costs
-   the whole work. Which boxes: `references/auth-tokens.md`. Then
+   the whole work. Do not renew the sign-in while another work is open or
+   waiting for approval: finish or cancel that one first. Which boxes: `references/auth-tokens.md`. Then
    `start_theme_work` with an `idempotency_key`. Record `work.id` (`wk_…`) and
    `work.theme`.
 3. `blocofy theme work resume <wk_…>` saves the work in this folder.
@@ -54,7 +55,10 @@ Every theme change, in this order:
    change to an existing theme or a resumed work, make sure the folder holds
    the **work's** current files first (`references/themes-instances.md`);
    otherwise the push overwrites newer files and `--prune` drops the rest.
-5. `blocofy theme dev theme` shows the draft locally.
+5. `blocofy theme dev theme` shows the draft locally. **It also writes your
+   local theme files into the work, at start and on every save**: do step 4's
+   folder check first, and stop it before you give the preview link. To look
+   without writing: `blocofy theme dev theme --no-sync --instance <work.theme>`.
 6. Pages, over MCP, in the work's theme: `create_page` with
    `theme_instance: <work.theme>`, `update_page`, then `publish_page`
    (visitors see nothing yet). The work also holds copies of the live pages:
@@ -73,7 +77,9 @@ Every theme change, in this order:
    `publish_approved_work` with that exact sentence; it publishes only where
    the site owner allowed that, otherwise it returns the approval link too. On
    `content_changed` the work changed after the preview: give a new link and
-   ask again.
+   ask again. Links you open for your own checks count as shown too, so
+   Blocofy cannot catch this case for you: if anything changed since the link
+   the person looked at, send a new one and wait for a new sentence.
 10. Say "live" only after `get_publish_status` says `published`, then run the
     post-publish smoke (`blocofy-qa`).
 
@@ -81,9 +87,9 @@ Every theme change, in this order:
 |---|---|
 | Small fix (one file, one setting) | Same flow. There is no shortcut. |
 | A change is wanted after approval was requested | The work is sealed and refuses writes. `reopen_theme_work { work_id, expected_state_version }` (the `state_version` from `get_theme_work`), make the change, give a **new** preview link, request approval again. The old approval link stops working. |
-| `work_stale` | Start a new work and re-apply the change. Never force the old one. |
-| The MCP connection was renewed (sign-in ended, or a permission was missing) | The old work is out of reach. Start a new work, push the files again from the folder, write the pages again. The person closes the old work in the panel. |
-| `work_forbidden` on a CLI push | The CLI sign-in is another person's, or the work was not started by this person's MCP sign-in (a key or the panel started it). No command shows the person: ask which Blocofy account they used for each sign-in. Have the same person sign in to both, or start a new work over MCP. |
+| `work_stale`, or a work that comes back with `stale: true` | Start a new work and re-apply the change. Never force the old one. |
+| The MCP connection was renewed (sign-in ended, or a permission was missing) | The old work is out of reach. Start a new work, push the files again (step 4's folder check applies), then redo the header and footer sections, the theme settings and the pages. The person closes the old work in the panel. |
+| `work_forbidden` on a CLI push | The CLI sign-in is another person's, the MCP sign-in that started the work has ended (row above), or a key or the panel started it. No command shows the person: ask which Blocofy account they used for each sign-in. Have the same person sign in to both, or start a new work over MCP. |
 | No shell (a chat app) | Write theme files one by one with `write_theme_asset` into `work.theme`. Tell the person it is slow and that a full theme is better built from a folder. Local images cannot be sent this way: `upload_media` takes a public URL or a file attached to the chat. |
 | `publish_theme`, `deploy_theme`, `apply_release`, live `update_appearance`, `update_theme_settings` with `allow_live`, `blocofy theme push --live`, `blocofy theme publish` | Never on your own initiative, even if the sign-in allows it. They belong to a person in the panel or an owner-named CI job. |
 
@@ -113,7 +119,7 @@ key to ask for, store or load.
   of a build (Phase 0 gate). Then call `get_site` (MCP) and check that both
   name the same site. Read that name back to the person before any write.
 - The folder is not connected, or the CLI is signed out: ask the person to run
-  `npx @blocofy/cli agent setup . --site <site> --agent <agent>` in their own
+  `npx @blocofy/cli@latest agent setup . --site <site> --agent <agent>` in their own
   terminal. It opens the browser. MCP is signed out: ask them to sign the
   agent in again (how, per agent: kit README, "Connect a site").
 - Never ask for a key, a token or a sign-in code, and never work around a
@@ -143,7 +149,7 @@ Channels: **MCP** (tools of the server registered as `blocofy`; see Terms) and
 | Draft preview link | MCP | `create_preview_link`: `instance`, `page` or `kind: "browse"`, `ttl_seconds` → §3 | 2026-12 |
 | Page **document** create/update | MCP | `create_page` / `update_page` with `document` as an object. Send `document` on its own, SEO and other fields in a second call → `references/pages-documents.md` | 2026-12-24 (`update_page`) |
 | Page publish / unpublish | MCP | `publish_page {id, confirm: true}`; `update_page {id, status: "draft"}`. In the live theme both are live writes → `references/live-writes.md`. No tool deletes a page: the person does it in the panel | 2026-12-24 |
-| Chrome (header/footer) | MCP | `add_chrome_section`, `update_chrome_section`, `remove_chrome_section`. To put a section first, add it, then move it with `update_chrome_section { position: 0, expected_version }`; `position: 0` while adding was ignored on 2026-12-24. **Every block needs a stable `id`.** → `references/themes-instances.md` | 2026-12-24 |
+| Chrome (header/footer) | MCP | `add_chrome_section`, `update_chrome_section`, `remove_chrome_section`. `position: 0` in the add call puts a section first; without it the section goes to the end. **Every block needs a stable `id`.** → `references/themes-instances.md` | 2026-12-24 |
 | Collections / entries CRUD | MCP | `update_collection` `field_schema` is **replace-on-save**: read, merge, send the FULL list. Read an entry before changing its `data` and send all of it. Media-library URLs in `data` come back as media ids → `references/binding.md`. Published entries and schema changes are live on save → `references/live-writes.md` | 2026-12 |
 
 ## 2. Core model (why drafts are safe)
@@ -181,8 +187,9 @@ list_preview_links · revoke_preview_link { "id": "<link id>", "confirm": true }
   Navigating to another route from it shows live content. **Browse link**: the
   person can move between the draft's pages; 1h by default, up to 30 days.
   1h is short for a review: set `ttl_seconds` to the days the person needs.
-- The `url` is returned **once** — store it under `.blocofy-build/session/`
-  (gitignored).
+- The `url` is returned **once** — store it under `.blocofy-build/session/`.
+  Anyone with the link can open the draft: check that `.gitignore` has that
+  folder, and add the line if it is missing.
 - After expiry or revoke the link **silently serves live content** — check
   link age before debugging "my changes vanished".
 - A link shows the theme files and theme settings as they were when a link
@@ -192,8 +199,8 @@ list_preview_links · revoke_preview_link { "id": "<link id>", "confirm": true }
 - No link for a theme with files still in draft state, or for dynamic
   template pages; max 50 active links per site.
 - **Dynamic template pages** (collection detail routes): run
-  `blocofy theme dev <dir>`. It serves your local files with the draft's
-  saved content on `127.0.0.1`, collection detail pages included. It never
+  `blocofy theme dev <dir>` (it writes into the work: step 5 at the top). It
+  serves your local files with the draft's saved content on `127.0.0.1`, collection detail pages included. It never
   shows the live site and forms are not submitted from it.
 - Collection lists on a link show only **published** entries (draft/scheduled
   entries appear only in the editor preview). While the site itself is in

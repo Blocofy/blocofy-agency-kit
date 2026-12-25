@@ -27,7 +27,7 @@ start_theme_work { intent, idempotency_key }                       MCP: wk_…, 
 blocofy theme work resume <wk_…>                                   saves the work in the folder
 blocofy theme push theme --draft --work <wk_…> --prune --dry-run   what would change, nothing written
 blocofy theme push theme --draft --work <wk_…> --prune             write into the work
-blocofy theme dev theme                                            local view of the draft
+blocofy theme dev theme                                            local view; also writes local files into the work
 pages, page check, preview link, approval                          MCP: order and rules in SKILL.md
 ```
 
@@ -41,21 +41,18 @@ is the person's approval, never a CLI step by the agent.
 `blocofy theme pull theme --instance <work.theme>`. Without `--instance` the
 command reads the live theme, and pushing that into a resumed work undoes what
 the work already holds. A pull overwrites local edits and leaves extra local
-files in place, so commit first. Then read the `--dry-run` plan: files you did
+files in place, so commit `theme/` or copy it aside first. Then read the `--dry-run` plan: files you did
 not mean to remove must not be in it.
 
-`blocofy theme push <dir> --draft --name "…"` without a work creates a "CLI
-draft" that only a person can publish from the panel. It has no approval
-link, so the kit does not use it.
+Always pass `--work <wk_…>`. Without it a push goes into the work saved in
+this folder, not into a separate draft.
 
 - `theme dev` (CLI 0.18+) renders a **draft** theme locally: your local files
   plus that draft's saved pages, entries and settings, on `127.0.0.1` only.
-  It never renders the live theme. Its old remote Preview URL is retired; to
+  It never renders the live theme. It uploads your local files to that
+  draft at start and on every save, unless you pass `--no-sync`. Its old remote Preview URL is retired; to
   show a draft page to someone else, create a preview link (platform SKILL
   §3). Older CLI versions behave differently: check `blocofy --version`.
-- For the person who does run it: `theme publish` has **no `--yes` flag**
-  (only `push --live` / `push --instance <live handle>` take it). An agent
-  runs neither — it requests approval on the theme work.
 - CLI syncs `layout/ section/ block/ partial/ asset/ template/` +
   `config/settings_schema.json`. Pages and other config are cloud-side.
 
@@ -63,11 +60,8 @@ link, so the kit does not use it.
 
 - Read: `list_chrome_sections {instance}`. Add: `add_chrome_section
   {instance, area: "header"|"footer", type, settings, blocks}`.
-- **Order:** a new section goes to the end. To put it first, add it, read the
-  section ids and the version with `list_chrome_sections`, then
-  `update_chrome_section {instance, area, section_id, position: 0,
-  expected_version}` (worked 2026-12-24; `position: 0` in the add call was
-  ignored that day).
+- **Order:** a new section goes to the end; pass `position: 0` to
+  `add_chrome_section` to put it first.
 - `update_chrome_section` merges `settings` (a `null` key deletes it) and
   replaces `blocks` (**every block needs a stable `id`**, otherwise it is
   refused). `expected_version` rejects stale writes.

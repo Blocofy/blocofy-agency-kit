@@ -108,7 +108,8 @@ Code.
    `gsap-performance` before shipping; otherwise GSAP's own documentation).
 5. Push into the theme work (`blocofy theme push theme --draft --work <wk_…>`;
    when to add `--prune`: `blocofy-platform`, top flow), then iterate
-   with `blocofy theme dev`: its local view on `127.0.0.1` renders your local
+   with `blocofy theme dev` (it writes your files into the work as you save;
+   `blocofy-platform`, step 5): its local view on `127.0.0.1` renders your local
    files with the draft's saved content, collection detail (dynamic template)
    pages included. Per-page preview links are for showing a page to someone
    else; they do not exist for dynamic template pages (platform SKILL §3).

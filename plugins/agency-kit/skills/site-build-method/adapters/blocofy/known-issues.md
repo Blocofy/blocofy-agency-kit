@@ -10,6 +10,11 @@ olarak yaz. Geçici çözüm yalnız test hâlâ başarısızsa uygulanır; "dü
 geçici çözümü yeniden test başarısız olmadıkça uygulanmaz. "Tasarım gereği" yazan
 satırların kuralı `README.md`'dedir.
 
+REST uçlarını (`PATCH /site`, `POST /pages` gibi) yazan tarifleri aynı işi yapan MCP aracıyla dene
+(`update_site` ve `get_site`, `create_page` ve `update_page`, `add_chrome_section`,
+`update_theme_settings`); anahtar isteme. MCP karşılığı olmayan satırı atla ve atladığını yaz.
+PS-09'u da atla: tarayıcı girişinde `--name` ayrı taslak açmaz, dosyaları klasörde kayıtlı çalışmaya yazar.
+
 Yeniden test tarifleri yazım içeriyorsa taslakta ya da tema çalışmasında dene. Site
 ayarı, yayınlanmış kayıt ve silme gibi önizlemesi olmayan bir yazım gerekiyorsa
 `blocofy-platform` `references/live-writes.md`'deki durak geçerlidir.

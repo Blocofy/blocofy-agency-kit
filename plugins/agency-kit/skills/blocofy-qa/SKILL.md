@@ -43,7 +43,8 @@ Two ways to see a draft; pick by route type.
 - **Local view (`blocofy theme dev`, `http://127.0.0.1:<port>`)**: renders
   your local theme files with the draft's saved content, and you can move
   between pages, collection detail (dynamic template) pages included. It
-  never shows the live site. Forms are not submitted from it, and scripts'
+  never shows the live site. **It also writes your local files into the
+  work** (`blocofy-platform`, top flow, step 5). Forms are not submitted from it, and scripts'
   fetch/XHR calls to the live site or third parties are blocked there. It
   prints no shareable remote link. **Dynamic template routes are verified
   here**: no preview link exists for them.
@@ -65,7 +66,8 @@ Two ways to see a draft; pick by route type.
 - A link shows the theme **as saved when a link was last created**, not your
   latest push. After any `theme push` or theme-settings change (logo, colors,
   contact), create a new link before re-verifying, or you'll see the old
-  state and misdiagnose. Collection lists on a link show published entries only.
+  state and misdiagnose. The person needs a new link too, before you ask for
+  approval again (`blocofy-platform`, step 9). Collection lists on a link show published entries only.
 - Revoke sweep links when done (`revoke_preview_link { id, confirm: true }`).
 
 ## Motion-aware testing rules

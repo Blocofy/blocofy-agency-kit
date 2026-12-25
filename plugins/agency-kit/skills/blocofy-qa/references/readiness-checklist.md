@@ -1,8 +1,8 @@
 # Pre-publish checklist (human gate)
 
 Run after the automated sweeps pass. The publish itself is a person's
-approval: request it through the theme-work flow (`blocofy-platform`) and give
-the user the approval link; never publish on your own.
+approval, through the theme-work flow (`blocofy-platform`, step 9); never
+publish on your own initiative.
 
 ## Automated inputs
 
