@@ -179,7 +179,7 @@ fi
 have curl && ok "curl" || miss "curl: your OS package manager"
 cli=""; ! have blocofy || cli="$(blocofy --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
 if [ -n "$cli" ] && [ "$(printf '0.19.0\n%s\n' "$cli" | sort -t. -k1,1n -k2,2n -k3,3n | head -1)" = "0.19.0" ]; then ok "blocofy CLI $cli"
-else miss "Blocofy CLI 0.19 or newer (found ${cli:-none}): npm i -g @blocofy/cli"; fi
+else miss "Blocofy CLI 0.19 or newer (found ${cli:-none}): npm i -g @blocofy/cli@latest"; fi
 
 say "3/3  Per site (not done in this run)"
 cat <<TXT

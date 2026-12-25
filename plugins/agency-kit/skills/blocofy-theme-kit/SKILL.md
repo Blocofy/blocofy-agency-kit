@@ -44,10 +44,11 @@ Code.
   corporate presentation site defaults to `medium` with one anchor scene.
   A single critique finding never removes the motion engine: fix the
   instance.
-- Fonts: self-hosted woff2, never a third-party font host (a Google Fonts
-  tag sends every visitor's IP to a third party before consent). The DNA
-  names the faces (`typography.*`); files, `@font-face`, preload and subset
-  rules are in `references/css-tokens.md` § Fonts.
+- Fonts: from the site's own address, never a third-party font host (a Google
+  Fonts tag sends every visitor's IP to a third party before consent). The DNA
+  names the faces (`typography.*`). Use the platform's `font_face` filter when
+  it has the face, uploaded woff2 otherwise: `references/css-tokens.md`
+  § Fonts.
 - Styling: plain CSS custom properties by default; **Tailwind is allowed** when
   the project prefers it. Blocofy serves static assets, so compile locally
   (`tailwindcss` CLI → one built CSS pushed as `asset/theme.css`; the Play CDN
@@ -119,7 +120,7 @@ Code.
 | File | Content |
 |---|---|
 | `references/section-anatomy.md` | Liquid + `{% schema %}` patterns, settings/blocks/presets, bindable fields, alias sections |
-| `references/css-tokens.md` | design-dna.json → `:root` token mapping table, self-hosted font rules |
+| `references/css-tokens.md` | design-dna.json → `:root` token mapping table, font loading rules |
 | `references/chrome-pattern.md` | header/footer groups, order, update and remove, `partial/header\|footer` fallback, JS dedupe, legacy alias strategy |
 | `references/motion-adapter.md` | what `motion.intensity` and `motion.smooth_scroll` switch on, hidden-state failsafe, Lenis↔ScrollTrigger bridge, CDN integrity rule, entrance/scrub/pin/counter/marquee recipes, video autoplay policy |
 | `references/a11y-nojs.md` | reduced-motion contract, no-JS fallbacks, native UI primitives (dialog/popover/forms), contrast and focus rules |

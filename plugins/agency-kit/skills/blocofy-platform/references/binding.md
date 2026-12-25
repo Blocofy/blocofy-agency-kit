@@ -23,6 +23,16 @@ Only settings declared `"bindable": true` in the section schema accept binds.
 {%- endfor -%}
 ```
 
+**The setting must be called `collectionKey`.** Declare it as
+`{ "type": "collection", "id": "collectionKey", … }`; a `collectionField`
+setting points at it with `"dependsOn": "collectionKey"`. The platform loads a
+collection's entries for a section only through that id. Under any other id
+(`collection`, `itemsKey`, …) the list is empty, with no error in the push,
+the preview or the console.
+
+A section that needs a second collection names it literally, as in
+`entries['categories']` below; the key is then fixed in the theme.
+
 Sorting: `| sort: '-id'` (newest) / `| sort: 'title'`.
 
 ### Rule-based lists: use a smart view
@@ -51,8 +61,8 @@ without touching the theme; a `where`/`if` filter in Liquid they cannot.
 `where` works on a first-level relation path:
 
 ```liquid
-{%- assign items = entries[props.itemsKey] -%}
-{%- for cat in entries[props.categoriesKey] -%}
+{%- assign items = entries[props.collectionKey] -%}
+{%- for cat in entries['categories'] -%}
   {%- assign in_cat = items | where: 'data.<relation>.id', cat.id -%}
   {%- for item in in_cat -%} … {%- endfor -%}
 {%- endfor -%}
@@ -76,7 +86,7 @@ adds a separate `media` object; `data` keeps the id.
 
 | Type | Purpose |
 |---|---|
-| `collection` | picker for a collection key |
+| `collection` | picker for a collection key; its `id` must be `collectionKey` (see above) |
 | `collectionField` + `dependsOn` | picker for a field of the chosen collection |
 | `form` | picker for a form key |
 | `richtext` | rich text; Liquid does not escape on its own, render with `{{ props.x \| sanitize_html }}` (theme kit `section-anatomy.md` lists the filter per field type) |

@@ -16,6 +16,9 @@ about craft; a valid but generic section does not pass them.
       for anything in `href`/`src`, `sanitize_html` for rich text
       (section-anatomy.md); link settings are `url` fields
 - [ ] Listing sections render a designed empty state (no bare hole)
+- [ ] A `collection` setting has the id `collectionKey`, and the list shows real
+      entries on the preview (any other id gives an empty list and no error:
+      platform `references/binding.md`)
 - [ ] Images through `image_url` with explicit width/format; `loading="lazy"`
       below the fold; hero media `fetchpriority="high"`
 - [ ] Class names prefixed; zero collisions with other themes on the site

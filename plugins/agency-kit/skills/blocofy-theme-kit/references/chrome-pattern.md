@@ -38,6 +38,20 @@ The selectors must match the markup: the root element of the header body
 carries the class `xy-header`, the footer's `xy-footer` (with your prefix).
 If you name them differently, change the guard too.
 
+## Sticky header
+
+The platform wraps every section, chrome included, in its own `<div>`. That
+wrapper is only as tall as the header, so `position: sticky` on the header
+itself never sticks. Put it on the wrapper too; the first selector covers the
+unwrapped partial fallback below:
+
+```css
+.xy-header, div:has(> .xy-header) { position: sticky; top: 0; z-index: 20; }
+```
+
+The class must be on the section's outermost element. Scroll the preview to
+check it.
+
 ## Fallback: empty group → `partial/header` / `partial/footer`
 
 When a group is empty, the platform renders `partial/header` /
@@ -65,6 +79,16 @@ section/XyHeader.liquid         ← {% render 'partial/xy-header-body', menu_han
 ## Layout contract
 
 `layout/theme.liquid` must render `{{ header_html }}`, `{{ content_html }}`,
-`{{ footer_html }}`, include the skip-link, the font preload, token block
-(`:root{ {{ theme_css }} }`), CSS via `{% render 'asset/theme.css' %}` and the
-dedupe guard before vendor scripts.
+`{{ footer_html }}`, include the skip-link, the fonts (css-tokens.md § Fonts), token block
+(`:root{ {{ theme_css }} }`), the dedupe guard before vendor scripts, and the
+theme's own files through the asset filters:
+
+```liquid
+{{ 'theme.css' | asset_stylesheet_tag }}
+{{ 'app.js' | asset_script_tag }}
+```
+
+Each filter prints the whole tag, so it goes outside `<style>` and `<script>`.
+The live site gets a cached file; a draft preview gets the same bytes inline.
+Liquid inside the file is not evaluated: values that need Liquid (theme
+settings, `font_face`) belong in the layout.
