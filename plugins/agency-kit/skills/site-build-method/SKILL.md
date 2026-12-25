@@ -1,7 +1,7 @@
 ---
 name: site-build-method
 description: Use when the human wants the agency process around a client website - a static prototype approved before the CMS build, written decisions and sign-off, a prelaunch checklist, handover (TR - yeni müşteri sitesi, site yapım yöntemi, prototipten temaya, hangi fazdayız, siteyi taşı, yayına hazırlık, devir teslim) - or asks whether that two-stage route is worth it, or resumes a project that has a root STATE.md with phases 0-12. A plain request to build a site on Blocofy belongs to blocofy-orchestrator.
-compatibility: Body is in Turkish. Needs the other five kit skills for the Blocofy phases, a Blocofy site and its keys, bash, curl, jq, Node 22.20+, network access; the blocofy MCP server or CLI. Uses separate agents (subagents) where the agent has them. Written for any Agent Skills client; tested in Claude Code.
+compatibility: Body is in Turkish. Needs the other five kit skills for the Blocofy phases, a Blocofy site, a site folder connected with `blocofy agent setup`, bash, curl, Node 22.20+, network access; the blocofy MCP server or CLI. Uses separate agents (subagents) where the agent has them. Written for any Agent Skills client; tested in Claude Code.
 ---
 
 # Site Yapım Yöntemi: prototipten CMS temasına
@@ -17,8 +17,8 @@ değer site klasöründeki dosyalardan okunur.
 
 ## Terimler
 
-- **Site klasörü:** bu sitenin `.env.local`, ajanın MCP yapılandırma dosyası, `AGENTS.md`
-  (ya da `CLAUDE.md`), `STATE.md` ve `.blocofy-build/` dosyalarını tutan tek klasör. Ajan
+- **Site klasörü:** bu siteye bağlı tek klasör; `.blocofy/project.json`, ajanın MCP yapılandırma dosyası, `AGENTS.md`
+  (ya da `CLAUDE.md`), `STATE.md` ve `.blocofy-build/` dosyaları buradadır. Ajan
   orada başlatılır, komutlar oradan çalışır. Bu dosyalardaki "proje kökü" aynı yerdir.
 - **`<skill-dir>`:** bu SKILL.md'nin yüklendiği klasör. Ajan skill'i yüklerken gösterir;
   göstermezse şununla bul:
@@ -102,7 +102,7 @@ orchestrator Phase 4 tema kurulumudur.
 | 8 Platform kurulumu | 0 Bootstrap, 1 Brief, 2 Design DNA, 3 Content model | Phase 1–3 yeniden keşif yapmaz; sözleşmelerini `capture-map.md`'den yazar. Müşterinin yön seçimi Faz 1–2 ve Faz 7 kayıtlarından gelir |
 | 9 Tema taşıma ve eşdeğerlik | 4 Theme build, 5 Content & media, 6 QA | Yöntem eşdeğerlik kapısını ekler |
 | 10 Yayın öncesi | 6 QA ve Phase 7 öncesi yayın kapısı (`blocofy-qa`) | Yöntem `references/prelaunch-checklist.md`'yi ekler |
-| 11 Yayın | 7 Publish & retro | Canlıya çıkışı bir kişi Blocofy panelinde onaylar |
+| 11 Yayın | 7 Publish & retro | Canlıya çıkışı bir kişi onaylar |
 | 12 Devir-teslim | karşılığı yok | Yalnız bu yöntem |
 
 İki durum dosyası vardır; her birinin tek yazarı olur:
@@ -122,7 +122,7 @@ Her fazın kartı (giriş, yapılacaklar, çıktı, kapı, onay) `references/pha
 
 | # | Faz | Giriş | Sözleşme çıktısı | Çıkış kapısı (kanıtlı) | Onay |
 |---|---|---|---|---|---|
-| 0 | Intake ve kurulum | Kapsam/teklif kabul | `STATE.md`, `decisions.md`, `open-questions.md`, `.env.local` | Erişimler doğrulandı; gizli bilgi kuralları uygulandı; platform doctor yeşil; çok dilli sitede platformun ikinci dili etkinleştirebildiği doğrulandı | Ajans |
+| 0 | Intake ve kurulum | Kapsam/teklif kabul | `STATE.md`, `decisions.md`, `open-questions.md`, bağlı site klasörü | Erişimler doğrulandı; gizli bilgi kuralları uygulandı; platform doctor yeşil; çok dilli sitede platformun ikinci dili etkinleştirebildiği doğrulandı | Ajans |
 | 1 | Keşif | Faz 0 | `brief.md`, `design-dna.md`, `site-audit.md`, `content-inventory.csv`, `url-map.csv` (eski URL'ler) | Sayfa envanteri tam; eski site tam tarandı; her açık sorunun sahibi var | Müşteri: site haritası |
 | 2 | Kararlar | Faz 1 | `decisions.md`: mod, platform, diller, URL şeması, iş modeli, yargı alanı, analitik, bütçeler | Her kararın alternatifi ve onaylayanı yazılı | Müşteri |
 | 3 | Spec ve plan | Faz 2 | `spec.md`, `plan.md`, `data-schema.md`, `dom-contract.md`, performans + medya bütçesi | Plan öz-incelemesi temiz; yer tutucu yok | Müşteri: spec |

@@ -1,133 +1,85 @@
 #!/usr/bin/env bash
-# Phase 0 gate: validates the site's env, CLI presence and API reachability.
-# Run from the site folder (where .env.local lives), through bash:
+# Phase 0 gate: is this folder connected to its Blocofy site?
+# Run from the site folder, through bash:
 #   bash <skill-dir>/scripts/doctor.sh
+# Checks the CLI, its browser sign-in, the folder's binding and the MCP address.
+# Reads only; never prints a value of an old key. Exit codes: 0 ready, 1 something is missing.
 set -uo pipefail
 
 fail=0
 say() { printf '%s\n' "$*"; }
-# The key goes to curl as a header file, so it never shows in a process list.
-auth() { printf 'Authorization: Bearer %s' "$BLOCOFY_API_TOKEN"; }
+bad() { say "✗ $*"; fail=1; }
+field() { node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{let v=JSON.parse(s);for(const k of process.argv[1].split("."))v=v?.[k];if(v!=null)console.log(v)}catch{}})' "$1"; }
 
-# doctor loads .env.local itself, so its pass does not prove the agent that
-# called it has the keys. Say so when the caller's environment had none: an
-# agent started from a desktop app, or from a terminal where .env.local was
-# not loaded, gets 401 from the blocofy MCP server and cannot write.
-if [ -z "${BLOCOFY_API_TOKEN:-}" ]; then
-  say "⚠ BLOCOFY_API_TOKEN was not in the caller's environment. The checks below load .env.local themselves;"
-  say "  your agent still has no keys. Load them in a terminal (set -a; . ./.env.local; set +a) and start the agent from it."
-fi
-if [ -f .env.local ]; then
-  set -a; . ./.env.local; set +a
-  say "✓ .env.local loaded"
+# Old variables conflict with the folder's own site: the CLI then refuses to run.
+OLD_VARS="BLOCOFY_URL BLOCOFY_TOKEN BLOCOFY_API_URL BLOCOFY_API_KEY BLOCOFY_API_TOKEN BLOCOFY_CLI_TOKEN BLOCOFY_CONTEXT"
+set_vars=""
+for v in $OLD_VARS; do [ -z "${!v:-}" ] || set_vars="$set_vars $v"; done
+
+setup_hint="ask the person to run in their own terminal: npx @blocofy/cli@latest agent setup . --site <site> --agent <agent>"
+
+# 1. The CLI (0.19.0 is the first version with agent setup and media upload)
+if ! command -v blocofy >/dev/null; then
+  bad "blocofy CLI not on PATH: npm i -g @blocofy/cli"
 else
-  say "✗ .env.local not found in $(pwd)"; fail=1
-fi
-
-for v in BLOCOFY_URL BLOCOFY_CLI_TOKEN BLOCOFY_API_TOKEN; do
-  if [ -z "${!v:-}" ]; then say "✗ $v missing"; fail=1; else say "✓ $v set"; fi
-done
-# The CLI reads these names for theme-work commands; without them a CLI push
-# into a work is refused. MCP-only work does not need them.
-for v in BLOCOFY_API_KEY BLOCOFY_API_URL; do
-  [ -n "${!v:-}" ] && say "✓ $v set" || say "⚠ $v not set (needed for CLI theme-work commands; see the kit README)"
-done
-
-if command -v blocofy >/dev/null; then
-  say "✓ blocofy CLI: $(blocofy --version 2>/dev/null | head -1 || echo present)"
-else
-  say "✗ blocofy CLI not on PATH"; fail=1
-fi
-
-API_HOST=${BLOCOFY_API_URL:-https://app.blocofy.com}; API_HOST=${API_HOST%/}
-
-if [ -n "${BLOCOFY_API_TOKEN:-}" ]; then
-  body=$(curl -s -m 15 -w '\n%{http_code}' "$API_HOST/api/v1/ping" \
-    -H @<(auth)) || body=$'\n000'
-  code=${body##*$'\n'}; json=${body%$'\n'*}
-  if [ "$code" = "200" ]; then
-    if command -v jq >/dev/null; then
-      say "✓ API key belongs to: $(printf '%s' "$json" | jq -r '"\(.site.name // "?") (\(.site.domain // .site.slug // "?")), profile: \(.profile.label // "unprofiled")"')"
-      say "  Confirm this is the site you mean (BLOCOFY_URL=${BLOCOFY_URL:-unset})."
-      site_slug=$(printf '%s' "$json" | jq -r '.site.slug // empty')
-      prof=$(printf '%s' "$json" | jq -r '.profile.label // empty')
-      # The kit expects the "theme development" profile (drafts only). A key
-      # that can publish is not an error, but the person should know.
-      case "$prof" in
-        *"Tema geliştirme"*|*"heme development"*|"") ;;
-        *) say "⚠ this key's profile is \"$prof\"; the kit expects \"Tema geliştirme\" (theme development, cannot publish). Keep it only if the person chose it." ;;
-      esac
-    else
-      say "✓ Admin API reachable (ping 200); install jq to see which site the key belongs to"
-    fi
-  elif [ "$code" = "401" ] || [ "$code" = "403" ]; then
-    say "✗ Admin API rejected the key (HTTP $code): the key in .env.local is wrong, revoked or for another site"; fail=1
+  v=$(blocofy --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+  if [ -n "$v" ] && [ "$(printf '0.19.0\n%s\n' "$v" | sort -t. -k1,1n -k2,2n -k3,3n | head -1)" = "0.19.0" ]; then
+    say "✓ blocofy CLI $v"
   else
-    say "✗ Admin API check failed (HTTP $code)"; fail=1
+    bad "blocofy CLI ${v:-?} is too old, 0.19.0 or newer is needed: npm i -g @blocofy/cli"
   fi
 fi
 
-# MCP address: per site, <host>/mcp/<slug>. /api/v1/mcp answers 404.
-if [ -n "${site_slug:-}" ]; then
-  want="$API_HOST/mcp/$site_slug"
-  for f in .mcp.json .github/mcp.json .codex/config.toml .gemini/settings.json \
-           .cursor/mcp.json opencode.json opencode.jsonc .amp/settings.json; do
-    [ -f "$f" ] || continue
-    # Exact, quoted match: a bare prefix match would accept /mcp/<slug>-other.
-    if grep -qF "\"$want\"" "$f"; then
-      say "✓ $f points at $want"
-    elif grep -qF "__SITE_SLUG__" "$f"; then
-      say "✗ $f still holds the placeholder __SITE_SLUG__. Fix it with:"
-      say "    sed -i.bak 's/__SITE_SLUG__/$site_slug/g' $f && rm -f $f.bak"
-      say "  then restart the agent so it reads the new address"; fail=1
-    else
-      say "✗ $f does not point at $want (the MCP address is per site; /api/v1/mcp or another site's slug must be replaced)"; fail=1
-    fi
-  done
-  mcode=$(curl -s -o /dev/null -m 15 -w '%{http_code}' -X POST "$want" \
-    -H @<(auth) -H 'Content-Type: application/json' \
-    -H 'Accept: application/json, text/event-stream' \
-    -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"doctor","version":"1"}}}') || mcode=000
-  case "$mcode" in
-    2*) say "✓ MCP endpoint answers (HTTP $mcode)" ;;
-    *)  say "✗ MCP endpoint $want answered HTTP $mcode"; fail=1 ;;
-  esac
+# 2. The folder's site
+slug=""
+if [ -f .blocofy/project.json ]; then
+  slug=$(field site_slug < .blocofy/project.json)
+  if [ -n "$slug" ]; then say "✓ this folder belongs to: $slug"; else bad ".blocofy/project.json does not name a site; $setup_hint"; fi
+else
+  bad ".blocofy/project.json not found in $(pwd): this folder is not connected; $setup_hint"
 fi
 
-# The CLI reads BLOCOFY_TOKEN. If it is unset or differs, the CLI falls back to
-# its saved credentials, which may belong to another site.
-if [ -n "${BLOCOFY_CLI_TOKEN:-}" ] && [ "${BLOCOFY_TOKEN:-}" != "${BLOCOFY_CLI_TOKEN}" ]; then
-  say "✗ BLOCOFY_TOKEN is unset or differs from BLOCOFY_CLI_TOKEN (the CLI reads BLOCOFY_TOKEN)"; fail=1
-fi
-
-if [ -n "${BLOCOFY_URL:-}" ] && [ -n "${BLOCOFY_CLI_TOKEN:-}" ] && command -v blocofy >/dev/null; then
-  if status_out=$(BLOCOFY_TOKEN=$BLOCOFY_CLI_TOKEN blocofy status 2>/dev/null); then
-    printf '%s\n' "$status_out" | sed -n '1,2p'
+# 3. The CLI sign-in, checked against the platform
+if command -v blocofy >/dev/null && [ -n "$slug" ]; then
+  if target=$(blocofy target --json 2>/dev/null); then
+    say "✓ CLI signed in to: $(printf '%s' "$target" | field target.site.name) ($(printf '%s' "$target" | field target.site.slug)). Confirm this is the site the person means."
+  elif [ -n "$set_vars" ]; then
+    bad "the CLI refused this folder. Likely cause: old variables in this terminal ($(echo $set_vars)). Open a new terminal without them and run this again."
   else
-    say "✗ blocofy status failed"; fail=1
+    why=$(blocofy target --json 2>&1 >/dev/null | tail -1 | field error.message)
+    bad "the CLI could not confirm this site: ${why:-no reason given}. A network error: allow network access for this command and run it again. A missing sign-in: $setup_hint"
   fi
 fi
 
-# warn if an agent config file in the site folder carries a literal token
-# (each agent keeps its MCP config in its own file; an unmatched glob is skipped)
-for f in .mcp.json .github/mcp.json .codex/config.toml .gemini/settings.json \
-         .cursor/mcp.json opencode.json opencode.jsonc .amp/settings.json \
-         .devin/mcp_config*.json; do
+# 4. The MCP address: per site, <platform>/mcp/<site>
+MCP_FILES=".mcp.json .codex/config.toml .gemini/settings.json .cursor/mcp.json opencode.jsonc opencode.json .amp/settings.json"
+found=0; wrong=0
+for f in $MCP_FILES; do
   [ -f "$f" ] || continue
   if grep -qE '(blcf|bcf2?)_[A-Za-z0-9]' "$f"; then
-    say "⚠ $f contains a LITERAL token — make it read the BLOCOFY_API_TOKEN environment variable (syntax per agent: kit README, \"Connect a site\") and rotate the token"
+    say "⚠ $f contains a real key. Ask the person to delete it and close that key in the panel; if the file was ever committed, the key has leaked."
+  fi
+  # Quoted, whole match: /mcp/<site>-other must not pass.
+  if [ -n "$slug" ] && grep -qE "/mcp/$slug[\"']" "$f"; then
+    found=1; say "✓ $f points at /mcp/$slug"
+    if grep -qiE '"headers"|http_headers|bearer_token' "$f"; then
+      say "⚠ $f has a header or key field. In the blocofy entry it is the old key-based connection: delete that entry and run agent setup again. In another server's entry: ignore this."
+    fi
+  elif grep -qE '/mcp(/|["'\''])' "$f" && grep -q blocofy "$f"; then
+    wrong=1; bad "$f has a blocofy entry that does not point at /mcp/${slug:-<site>}"
+  fi
+done
+if [ "$found" -eq 0 ] && [ "$wrong" -eq 0 ]; then
+  say "⚠ no MCP file here points at /mcp/${slug:-<site>} (looked in: $MCP_FILES). Normal for an agent that keeps MCP servers outside the folder (Devin, Windsurf): get_site must then answer with this site. Any other agent: $setup_hint"
+fi
+
+# 5. Leftovers of the key-based setup: names only.
+for v in $OLD_VARS; do
+  [ -z "${!v:-}" ] || say "⚠ $v is set in this terminal. It is from the old setup and can conflict with the browser sign-in: open a new terminal without it."
+  if [ -f .env.local ] && grep -qE "^[[:space:]]*(export[[:space:]]+)?$v=" .env.local; then
+    say "⚠ .env.local still has $v. Do not load that file any more; the person can delete the line and close the old key in the panel."
   fi
 done
 
-# The same mistake in an agent's user-level config exposes a key to every
-# folder (and Codex prints the field in `codex mcp list`). Read-only check.
-for f in "$HOME/.codex/config.toml" "$HOME/.gemini/settings.json" "$HOME/.cursor/mcp.json" \
-         "$HOME/.config/opencode/opencode.json" "$HOME/.config/opencode/opencode.jsonc" \
-         "$HOME/.copilot/mcp-config.json" "$HOME/.claude.json"; do
-  [ -f "$f" ] || continue
-  if grep -qE '(blcf_live|blcf_k2|bcf2?)_[A-Za-z0-9_-]{16,}' "$f"; then
-    say "⚠ $f (your user-level agent config) contains what looks like a literal Blocofy key — replace it with the environment variable and rotate that key"
-  fi
-done
-
+say "ℹ The agent's own MCP sign-in cannot be checked from here: call the MCP tool get_site and compare the site name. If it is refused, sign the agent in again."
 [ "$fail" = 0 ] && say "DOCTOR: OK" || { say "DOCTOR: FAILED"; exit 1; }

@@ -2,11 +2,10 @@
 
 This is the site folder of ONE Blocofy site. Do not use it for another site.
 
-- Site address and keys: `.env.local`. Never print, commit or copy its values.
-  If the `BLOCOFY_*` variables are not in your environment, ask the person to
-  run `set -a; . ./.env.local; set +a` and start you again from that terminal.
-- Blocofy tools: the MCP server named `blocofy`, the `blocofy` CLI, or the REST
-  wrapper in the `blocofy-platform` skill. Load that skill before any write.
+- Access is by browser sign-in (CLI and MCP). Never ask the person for a key.
+  If a sign-in is missing or refused, ask the person to sign in again.
+- Theme files and local images go through the CLI; everything else goes
+  through MCP. Load the `blocofy-platform` skill before any write.
 - Build state: `.blocofy-build/STATE.md`. Read it first if it exists; the
   `blocofy-orchestrator` skill explains how to start or continue. It is also
   the handover between people and between agents, so keep it current.
@@ -34,13 +33,13 @@ This is the site folder of ONE Blocofy site. Do not use it for another site.
 - Optional: a line here that starts with `**House references:**` lists the
   agency's own sites that set the quality bar; they are read for method
   only, never copied.
-- Drafts are free. Anything visitors can see needs the person's yes. Going
-  live with a theme is their click in the Blocofy panel, never your command.
+- Drafts are free. Anything visitors can see needs the person's yes. A
+  theme goes live only with their approval, the way the `blocofy-platform`
+  skill describes, never on your own initiative.
 - Before the first write of a session, and whenever the person says they
   changed site or terminal, run the `blocofy-platform` skill's doctor script
   from this folder and read back the site name it reports.
-- The skills run shell commands that need network access and the `BLOCOFY_*`
-  variables. If a command is blocked by your sandbox, stop and ask the person.
+- The skills run shell commands that need network access. If a command is blocked by your sandbox, stop and ask the person.
   Never work around it.
 - Optional: a line here that starts with `**Browser Support:**` overrides the
   kit's default browser support (format: the `blocofy-theme-kit` skill).

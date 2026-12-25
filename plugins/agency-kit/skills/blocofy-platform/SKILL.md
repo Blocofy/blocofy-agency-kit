@@ -1,7 +1,7 @@
 ---
 name: blocofy-platform
-description: Use when touching a Blocofy site through its MCP tools, CLI or REST API (TR - Blocofy, tema, taslak, yayınla, sayfa belgesi, medya yükle) - before any write, when choosing between them, when a call is refused, and when deciding whether a change needs a person's approval (tema push, tema çalışması, sayfa belgesi, medya yükleme, taslak/canlı tema, preview, publish, koleksiyon/kayıt CRUD).
-compatibility: Needs a Blocofy site and its keys in the site folder's .env.local, bash, curl, jq and network access; the blocofy MCP server or the blocofy CLI (Node 22.20+). Written for any Agent Skills client; tested in Claude Code.
+description: Use when touching a Blocofy site through its MCP tools or CLI (TR - Blocofy, tema, taslak, yayınla, sayfa belgesi, medya yükle) - before any write, when choosing between them, when a call is refused, and when deciding whether a change needs a person's approval (tema push, tema çalışması, sayfa belgesi, medya yükleme, taslak/canlı tema, preview, publish, koleksiyon/kayıt CRUD).
+compatibility: Needs a Blocofy site, a site folder connected with `blocofy agent setup`, the blocofy MCP server and the blocofy CLI 0.19+ (Node 22.20+), bash and network access. Written for any Agent Skills client; tested in Claude Code.
 ---
 
 # Blocofy Platform Operations
@@ -11,8 +11,8 @@ never re-derive these mechanics.
 
 ## Terms
 
-- **Site folder**: the one folder that holds this site's `.env.local`, the
-  agent's MCP config, `AGENTS.md` (or `CLAUDE.md`), `.blocofy-build/` and the
+- **Site folder**: the one folder connected to this site. It holds
+  `.blocofy/project.json`, the agent's MCP config, `AGENTS.md` (or `CLAUDE.md`), `.blocofy-build/` and the
   theme. The agent is started there and every command is run from there.
 - **`<skill-dir>`**: the folder this SKILL.md was loaded from. Your agent shows
   it when it loads the skill; if it does not, find it with
@@ -31,13 +31,75 @@ An agent never changes what visitors see on its own. A person approves after
 seeing a preview. This applies to every theme change (files, settings,
 appearance, sections), small fixes included.
 
+**Channel rule: theme files and local images go through the CLI; everything
+else goes through MCP.** Both are signed in through the browser. The work is
+started over MCP and the CLI pushes files into it.
+
+Every theme change, in this order:
+
+1. `list_theme_works` (MCP). A matching open work that is not `stale`: `resume_theme_work`, and
+   do not ask anyone to sign in again, because a new sign-in cannot reach a
+   work an earlier one started. Never pick a work by name.
+2. No matching work: **ask before starting one**, "When you approved the MCP
+   sign-in, was Yayınla (Publish) ticked under Sayfalar (Pages)?" If not, or if
+   the person is unsure, have them sign the agent in again now; later it costs
+   the whole work. Do not renew the sign-in while another work is open or
+   waiting for approval: finish or cancel that one first. Which boxes: `references/auth-tokens.md`. Then
+   `start_theme_work` with an `idempotency_key`. Record `work.id` (`wk_…`) and
+   `work.theme`.
+3. `blocofy theme work resume <wk_…>` saves the work in this folder.
+4. Files: `blocofy theme push theme --draft --work <wk_…> --prune --dry-run`,
+   read the plan, then the same command without `--dry-run`. A work starts as
+   a copy of the live theme; `--prune` removes the files your folder does not
+   have, **from the work's copy only**. The live theme does not change. For a
+   change to an existing theme or a resumed work, make sure the folder holds
+   the **work's** current files first (`references/themes-instances.md`);
+   otherwise the push overwrites newer files and `--prune` drops the rest.
+5. `blocofy theme dev theme` shows the draft locally. **It also writes your
+   local theme files into the work, at start and on every save**: do step 4's
+   folder check first, and stop it before you give the preview link. To look
+   without writing: `blocofy theme dev theme --no-sync --instance <work.theme>`.
+6. Pages, over MCP, in the work's theme: `create_page` with
+   `theme_instance: <work.theme>`, `update_page`, then `publish_page`
+   (visitors see nothing yet). The work also holds copies of the live pages:
+   update the copy that has the same URL instead of creating a second one. Set
+   a copy that has no place on the new site to
+   `update_page { id, status: "draft" }`.
+7. **Page check before approval:** walk `list_pages` to the end (below). Every
+   page of the work's theme is published with nothing pending, except the ones
+   you set to draft in step 6. Give the person that list: those pages close
+   when the work goes live. A page left draft by accident goes live empty.
+8. Give the preview link **after the last file and page change**:
+   `create_preview_link` with `instance: <work.theme>` and a `page`, or
+   `kind: "browse"` for the whole site (§3).
+9. When the person says it is good: `request_publish_approval` and give them
+   the approval link. If they told you in their own words to put it live,
+   `publish_approved_work` with that exact sentence; it publishes only where
+   the site owner allowed that, otherwise it returns the approval link too. On
+   `content_changed` the work changed after the preview: give a new link and
+   ask again. Links you open for your own checks count as shown too, so
+   Blocofy cannot catch this case for you: if anything changed since the link
+   the person looked at, send a new one and wait for a new sentence.
+10. Say "live" only after `get_publish_status` says `published`, then run the
+    post-publish smoke (`blocofy-qa`).
+
 | Situation | Do |
 |---|---|
-| Any theme change | 1. `list_theme_works` (MCP). 2. Resume a matching open work (`resume_theme_work`) or start one (`start_theme_work` with an idempotency key, or `blocofy theme work start` when the files will be pushed with the CLI: the work belongs to the credential that starts it, so decide the write channel **before** starting); never pick a work by name. 3. Write into the work: MCP write tools, `blocofy theme push <dir> --draft --work <wk_…>` (only for a work the CLI started), or `python3 <skill-dir>/scripts/push-rest.py <work theme>` (a work started over MCP; the CLI push is refused there, seen 2026-11-30). 4. Give the user the work's preview link (`POST /api/v1/theme-work/{handle}/preview-links`). 5. Publish every page of the work's theme: `python3 <skill-dir>/scripts/work-pages.py <work theme> --publish` must end clean (a page left draft goes live empty). 6. `request_publish_approval` (MCP) or `blocofy theme work request-approval <wk_…> --open --wait`; give the user the approval link. 7. Say "live" only after the work is `published`, then run the post-publish smoke (`blocofy-qa`). |
 | Small fix (one file, one setting) | Same flow. There is no shortcut. |
-| `work_stale` | Start a new work and re-apply the change. Never force the old one. |
-| User, after seeing the preview, says to put it live | `request_publish_approval` (or `blocofy theme work request-approval <wk_…> --open --wait`) and give them the approval link; one click puts the work live. Never use the direct-live tools for this. |
-| `publish_theme`, `deploy_theme`, `apply_release`, live `update_appearance`, `update_theme_settings` with `allow_live`, `blocofy theme push --live`, `blocofy theme publish` | Never on your own initiative, even if the credential allows it. They belong to a person in the panel or an owner-named CI key. |
+| A change is wanted after approval was requested | The work is sealed and refuses writes. `reopen_theme_work { work_id, expected_state_version }` (the `state_version` from `get_theme_work`), make the change, give a **new** preview link, request approval again. The old approval link stops working. |
+| `work_stale`, or a work that comes back with `stale: true` | Start a new work and re-apply the change. Never force the old one. |
+| The MCP connection was renewed (sign-in ended, or a permission was missing) | The old work is out of reach. Start a new work, push the files again (step 4's folder check applies), then redo the header and footer sections, the theme settings and the pages. The person closes the old work in the panel. |
+| `work_forbidden` on a CLI push | The CLI sign-in is another person's, the MCP sign-in that started the work has ended (row above), or a key or the panel started it. No command shows the person: ask which Blocofy account they used for each sign-in. Have the same person sign in to both, or start a new work over MCP. |
+| No shell (a chat app) | Write theme files one by one with `write_theme_asset` into `work.theme`. Tell the person it is slow and that a full theme is better built from a folder. Local images cannot be sent this way: `upload_media` takes a public URL or a file attached to the chat. |
+| `publish_theme`, `deploy_theme`, `apply_release`, live `update_appearance`, `update_theme_settings` with `allow_live`, `blocofy theme push --live`, `blocofy theme publish` | Never on your own initiative, even if the sign-in allows it. They belong to a person in the panel or an owner-named CI job. |
+
+**Page check.** Call `list_pages { includeTemplates: true, limit: 100, page: 1 }`,
+then the next page until you have read `meta.total_count` rows; the list covers
+every theme of the site and has no theme filter. Keep the rows whose
+`theme_instance` is `work.theme`. A row is unfinished when `status` is not
+`published` **or** `has_unpublished_changes` is true; check both, a draft can
+report false for the second. One answer of 100 rows is about 80 KB: note the
+work's rows and move on.
 
 ## Writes outside a theme work: the agent is the stop
 
@@ -48,70 +110,47 @@ one. Before any of them: tell the human what changes, where it shows, that it
 is live on save, and how it is undone; then wait for a yes that names that
 write. Table and wording: `references/live-writes.md`.
 
-## 0. Environment contract (read this first, every session)
+## 0. Access (read this first, every session)
 
-All site values come from the site folder — never hardcode them:
+Access is by browser sign-in, once for the CLI and once for MCP. There is no
+key to ask for, store or load.
 
-```bash
-# <site folder>/.env.local  (gitignored)
-# the person fills in three values:
-BLOCOFY_URL=…                          # the site's URL
-BLOCOFY_API_TOKEN=…                    # blcf_… (API key; used by MCP, api.sh, doctor.sh)
-BLOCOFY_CLI_TOKEN=…                    # bcf_… / bcf2_… (CLI token)
-# three more are derived in the same file, for the names the CLI reads:
-BLOCOFY_TOKEN="$BLOCOFY_CLI_TOKEN"     # theme files
-BLOCOFY_API_KEY="$BLOCOFY_API_TOKEN"   # theme works
-BLOCOFY_API_URL=https://app.blocofy.com
-```
-
-The file is loaded by a shell (`set -a; . ./.env.local; set +a`) before the
-agent starts, so all six are in the agent's environment. If they are not
-there, do not read the file yourself and do not ask for the values: ask the
-person to load it and restart you from that terminal. One terminal holds one
-site's keys; when the person says they changed site or terminal, run the
-doctor again and read back the site name.
-
-- CLI needs `export BLOCOFY_URL=… BLOCOFY_TOKEN=$BLOCOFY_CLI_TOKEN` — otherwise
-  it uses `~/.blocofy/credentials.json`, which may point at a **different site**.
-  Always confirm the target with `blocofy status` before writing anything.
-- A theme work belongs to the credential that started it. Start it and write
-  to it through the same key: a work started over MCP is written over MCP
-  (or by the CLI holding that same API key in `BLOCOFY_API_KEY`); a CLI push
-  into a work needs both the CLI token and the API key of the same site.
-- Admin REST base: `https://app.blocofy.com/api/v1`, `Authorization: Bearer $BLOCOFY_API_TOKEN`.
-- The agent's MCP config in the site folder must read the key from the
-  `BLOCOFY_API_TOKEN` environment variable, never a literal token. File and
-  syntax differ per agent: kit README, "Connect a site".
 - Run `bash <skill-dir>/scripts/doctor.sh` from the site folder at the start
-  of a build (Phase 0 gate).
+  of a build (Phase 0 gate). Then call `get_site` (MCP) and check that both
+  name the same site. Read that name back to the person before any write.
+- The folder is not connected, or the CLI is signed out: ask the person to run
+  `npx @blocofy/cli@latest agent setup . --site <site> --agent <agent>` in their own
+  terminal. It opens the browser. MCP is signed out: ask them to sign the
+  agent in again (how, per agent: kit README, "Connect a site").
+- Never ask for a key, a token or a sign-in code, and never work around a
+  missing sign-in. If the person offers a key, decline it.
+- The CLI takes the site from `.blocofy/project.json`. `BLOCOFY_*` variables in
+  the terminal, left from the old setup, conflict with it and the CLI refuses
+  to run (`TARGET_CONTEXT_CONFLICT`); the doctor names them.
 - A site folder uses the site's own MCP address (`/mcp/<slug>`). If the
   `blocofy` tools you have ask for a `site` argument or offer `list_sites`,
-  you are on the account address (`mcp.blocofy.com/mcp`), connected through
-  the person's AI app: name the site in every call and follow
-  `references/auth-tokens.md`, "Two MCP addresses".
+  you are on the account address (`mcp.blocofy.com/mcp`): name the site in
+  every call and follow `references/auth-tokens.md`, "Two MCP addresses".
 
 ## 1. Operation → channel matrix
 
-Channels: **MCP** (tools of the server registered as `blocofy`; see Terms),
-**CLI** (`blocofy`), **REST** (curl).
-Pick per operation; verify dates show when a row was last confirmed.
+Channels: **MCP** (tools of the server registered as `blocofy`; see Terms) and
+**CLI** (`blocofy`). Verify dates show when a row was last confirmed.
 
 | Operation | Channel | Why / trap | Verified |
 |---|---|---|---|
 | Read docs, site DNA, status, readiness | MCP | read-only, reliable | 2026-07 |
 | Site DNA update | MCP | `update_site_dna`. A record that is not empty is a write with no preview → `references/live-writes.md` | 2026-11 |
-| Theme files push/pull/dev | CLI | draft-safe by default; `--instance <handle>` targets a specific draft; write into a theme work with `--draft --work <wk_…>` (see the table above); going live is the approval flow, not `theme publish`. `theme rename <handle> <name>` renames | 2026-11 |
-| Draft preview link | REST / MCP | for a theme work `POST /theme-work/<wk handle>/preview-links`; for a draft theme outside a work `POST /themes/<theme handle>/preview-links {"page": "<page handle>"}` (MCP `create_preview_link`: `instance`, `page`, `ttl_seconds`); CLI signed preview is retired → §3 | 2026-10-31 |
-| Page **document** create/update | **REST only** | MCP `document` param is schema-less → client stringifies → server rejects. PATCH `{"document": …}` **alone**; bundling other fields can silently skip the draft revision | 2026-07 |
-| Page publish / delete(trash) | REST | `POST /pages/{id}/publish`; body optional (`published_at`, `unpublish_at`). In the live theme this is a live write → `references/live-writes.md` | 2026-07 |
-| Chrome (header/footer) add/update/delete | REST | `POST /themes/{id}/chrome` with `position: 0` prepends; MCP appends at the end. `PATCH …/chrome/{group}/{sectionId}` verified 2026-11-30: `settings` merge, `blocks` replaced, **every block needs a stable `id`** (422 without); keep the body in a generator script. `DELETE` per docs, not yet exercised. POST failed for a blockless section (422 no `blocks`, 500 `blocks: []`, REST+MCP) → `partial/header|footer` fallback, see theme-kit chrome pattern | 2026-10-31 |
-| Media upload | REST | `curl -F "file=@f;type=video/mp4"` — **explicit MIME required**, curl defaults to octet-stream and the server rejects it. SVG upload gated per site, never for logo/favicon/og → PNG; never retry `POST /media` after 502; CDN first resize can 502 once → `references/media.md` | 2026-10-31 |
-| Collections / entries CRUD | REST (MCP read ok) | `update_collection` field_schema and entry `data` are **replace-on-save**: always GET, merge, send the FULL object. Media-library URLs in `data` come back as media ids → `references/binding.md`. Published entries and schema changes are live on save → `references/live-writes.md` | 2026-10-31 |
-| Theme asset write | REST | `PUT /themes/{id}/assets {path, content}`: Liquid without extension (`section/XyHero`), assets with it (`asset/theme.css`); warnings come back in `warnings`/`asset.warnings`. The way to write into a work started over MCP: `scripts/push-rest.py` | 2026-11-30 |
-
-Transport trap: python `urllib` hits Cloudflare 1010 on `app.blocofy.com` —
-**use curl** (or drive curl from python via subprocess). Fetching the *site's
-own public* pages with urllib is fine.
+| Theme files push/pull/dev | CLI | into a theme work with `--draft --work <wk_…>` (flow above); going live is the approval flow, not `theme publish` | 2026-12-24 |
+| Single theme file without a shell | MCP | `write_theme_asset {instance, path, content}`: Liquid without extension (`section/XyHero`), assets with it (`asset/theme.css`); read `warnings` in the answer | 2026-12 |
+| Theme settings of the draft | MCP | `update_theme_settings` with `instance: <work.theme>`, never `allow_live` | 2026-12 |
+| Local images, video, PDF | CLI | `blocofy media upload <file…>`. **The file is public at once.** → `references/media.md` | 2026-12-24 |
+| Image already on the web, or attached to the chat | MCP | `upload_media`, with `alt` | 2026-12 |
+| Draft preview link | MCP | `create_preview_link`: `instance`, `page` or `kind: "browse"`, `ttl_seconds` → §3 | 2026-12 |
+| Page **document** create/update | MCP | `create_page` / `update_page` with `document` as an object. Send `document` on its own, SEO and other fields in a second call → `references/pages-documents.md` | 2026-12-24 (`update_page`) |
+| Page publish / unpublish | MCP | `publish_page {id, confirm: true}`; `update_page {id, status: "draft"}`. In the live theme both are live writes → `references/live-writes.md`. No tool deletes a page: the person does it in the panel | 2026-12-24 |
+| Chrome (header/footer) | MCP | `add_chrome_section`, `update_chrome_section`, `remove_chrome_section`. `position: 0` in the add call puts a section first; without it the section goes to the end. **Every block needs a stable `id`.** → `references/themes-instances.md` | 2026-12-24 |
+| Collections / entries CRUD | MCP | `update_collection` `field_schema` is **replace-on-save**: read, merge, send the FULL list. Read an entry before changing its `data` and send all of it. Media-library URLs in `data` come back as media ids → `references/binding.md`. Published entries and schema changes are live on save → `references/live-writes.md` | 2026-12 |
 
 ## 2. Core model (why drafts are safe)
 
@@ -126,8 +165,8 @@ own public* pages with urllib is fine.
 - Publishing a theme swaps the live pointer atomically (files + pages + settings).
   The server refuses to publish an instance with no pages. Each page then shows
   its own **published** revision: a page still draft, or with unpublished
-  changes, inside the work goes live empty or stale (seen 2026-11-30). Run
-  `scripts/work-pages.py <work theme> --publish` before asking for approval.
+  changes, inside the work goes live empty or stale (seen 2026-11-30): do the
+  page check at the top before asking for approval.
 - Editing the LIVE instance (chrome, assets) requires explicit `allow_live` —
   an agent does not do this; it goes through a theme work and a person's
   approval (table at the top).
@@ -138,28 +177,30 @@ The CLI signed preview (`theme dev` Preview URL, `?preview=<jwt>`) is
 **retired on the server** (verified 2026-10-31). Draft preview is now a
 per-page link:
 
-```bash
-bash <skill-dir>/scripts/api.sh POST /themes/<theme handle>/preview-links '{"page": "<page handle>"}' | jq -r .preview_link.url
-# MCP: create_preview_link · list_preview_links · revoke_preview_link
+```text
+create_preview_link { "instance": "<work.theme>", "page": "<page handle>" }
+create_preview_link { "instance": "<work.theme>", "kind": "browse", "start": "<page handle>" }
+list_preview_links · revoke_preview_link { "id": "<link id>", "confirm": true }
 ```
 
-- **One page per link**, ~24h by default (`ttl_seconds` up to 7 days). The
-  `url` is returned **once** — store it under `.blocofy-build/session/`
-  (gitignored). Navigating to another route from it shows live content.
+- **Page link**: one page, 24h by default (`ttl_seconds` up to 7 days).
+  Navigating to another route from it shows live content. **Browse link**: the
+  person can move between the draft's pages; 1h by default, up to 30 days.
+  1h is short for a review: set `ttl_seconds` to the days the person needs.
+- The `url` is returned **once** — store it under `.blocofy-build/session/`.
+  Anyone with the link can open the draft: check that `.gitignore` has that
+  folder, and add the line if it is missing.
 - After expiry or revoke the link **silently serves live content** — check
   link age before debugging "my changes vanished".
 - A link shows the theme files and theme settings as they were when a link
   for that theme was last created. After any `theme push` or theme-settings
   change, create one new link: per the platform docs that also brings the
   theme's older links up to date. Page content is read fresh on every open.
-- Key needs `themes:write` + `pages:read`. No link for a theme with files still
-  in draft state, or for dynamic template pages; max 50 active links per site.
-- A theme work has its own preview links
-  (`POST /theme-work/<wk handle>/preview-links`); the `/themes/<handle>/…`
-  form above is for a draft theme outside a work.
+- No link for a theme with files still in draft state, or for dynamic
+  template pages; max 50 active links per site.
 - **Dynamic template pages** (collection detail routes): run
-  `blocofy theme dev <dir>`. It serves your local files with the draft's
-  saved content on `127.0.0.1`, collection detail pages included. It never
+  `blocofy theme dev <dir>` (it writes into the work: step 5 at the top). It
+  serves your local files with the draft's saved content on `127.0.0.1`, collection detail pages included. It never
   shows the live site and forms are not submitted from it.
 - Collection lists on a link show only **published** entries (draft/scheduled
   entries appear only in the editor preview). While the site itself is in
@@ -169,21 +210,17 @@ bash <skill-dir>/scripts/api.sh POST /themes/<theme handle>/preview-links '{"pag
 
 | File | Content |
 |---|---|
-| `references/auth-tokens.md` | env layering, CLI credentials, token rotation, preview-link lifecycle |
-| `references/api-transport.md` | curl conventions, Cloudflare notes, `api.sh` usage |
-| `references/pages-documents.md` | PageDocument v2 shape, document-PATCH-alone rule, publish/trash lifecycle |
+| `references/auth-tokens.md` | the two browser sign-ins, what each may do, the two MCP addresses, preview-link lifecycle |
+| `references/api-transport.md` | error codes, which calls are safe to repeat |
+| `references/pages-documents.md` | PageDocument v2 shape, document-on-its-own rule, publish/trash lifecycle |
 | `references/themes-instances.md` | draft/live model, instance-page binding, chrome endpoints, publish flow |
-| `references/media.md` | upload recipe, MIME table, CDN URL pattern, first-resize 502 retry + cache warm |
+| `references/media.md` | upload recipe, allowed files, CDN URL pattern, first-resize 502 retry + cache warm |
 | `references/live-writes.md` | writes with no preview: what they are, the four-line stop, what needs no stop |
 | `references/binding.md` | `{"$bind": "entry.data.x"}`, `entries[key]` in Liquid, smart views (`views[key]`) for rule-based lists, relation `where` filter, bindable schema types |
 
-## 5. Scripts
+## 5. Script
 
-Run them from the site folder. All of them talk to `$BLOCOFY_API_URL`
-(default `https://app.blocofy.com`) and hand the key to curl outside its
-command line.
-
-- `bash <skill-dir>/scripts/doctor.sh` — validates env vars, CLI presence and API reachability, names the site the key belongs to, checks the agent config's MCP address against that site and that the endpoint answers, warns when the caller's environment has no keys (an agent started from a desktop app), when the key can publish, and when an agent config file holds a literal token; run as Phase 0 gate.
-- `python3 <skill-dir>/scripts/push-rest.py <work theme> [--all] [filter…]` — writes changed `theme/` files into a draft theme over REST; refuses the live theme.
-- `python3 <skill-dir>/scripts/work-pages.py <work theme> [--publish]` — lists the theme's pages, exits 1 while any is draft or has unpublished changes; `--publish` publishes them (draft theme only). Run before every approval request.
-- `bash <skill-dir>/scripts/api.sh` — thin curl wrapper: `bash <skill-dir>/scripts/api.sh GET "/pages?limit=5"`, `bash <skill-dir>/scripts/api.sh PATCH "/pages/<id>" @doc.json`. It refuses DELETE, page publish, site-settings and menu writes unless `LIVE_WRITE_OK=1` is set for that one call; set it only after the human's yes, or for the two cases `references/live-writes.md` lists as needing no stop (publishing a page of a draft theme, revoking a preview link).
+- `bash <skill-dir>/scripts/doctor.sh`, from the site folder: checks the CLI
+  version and sign-in, the folder's site and the MCP address in the agent's
+  config, and names leftovers of the old key-based setup without printing their
+  values. Reads only. Exit 0 = ready.

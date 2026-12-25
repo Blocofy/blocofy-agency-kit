@@ -1,3 +1,2 @@
 [mcp_servers.blocofy]
 url = "https://app.blocofy.com/mcp/__SITE_SLUG__"
-bearer_token_env_var = "BLOCOFY_API_TOKEN"

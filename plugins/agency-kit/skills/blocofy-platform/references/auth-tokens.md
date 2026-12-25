@@ -1,41 +1,50 @@
-# Auth, tokens and their lifecycles
+# Access: two browser sign-ins
 
 ## Layering (who owns which value)
 
 | Layer | Lives in | Committed? | Examples |
 |---|---|---|---|
-| Secrets | `.env.local` | never | `BLOCOFY_URL`, `BLOCOFY_CLI_TOKEN`, `BLOCOFY_API_TOKEN` |
+| CLI sign-in | the machine's secure store, managed by the CLI | never | nothing to copy or read |
+| MCP sign-in | the agent's own store | never | nothing to copy or read |
+| Folder binding | `.blocofy/project.json` | yes | the site this folder belongs to |
+| Local state | `.blocofy/local.json` | never | the saved theme work |
 | Brand/voice | server-side Site DNA (`read_site_dna`) | server | name, palette, tone, address |
 | Build artifacts | `.blocofy-build/*.json`, `NOTES.md` | yes | design-dna, content-model, state |
-| Ephemeral | `.blocofy-build/session/` | never | preview-link URLs (bearer-like), cached handles |
+| Ephemeral | `.blocofy-build/session/` | never | preview-link URLs (work for anyone who has them) |
 
-## Token types
+## What each sign-in does
 
-- `bcf_…` (older) or `bcf2_…` (current, needs CLI 0.16+): **CLI token**
-  (`BLOCOFY_CLI_TOKEN`). Used by `blocofy` CLI as `BLOCOFY_TOKEN`. Scope: theme dev/push/pull/publish for one site. Even when the token can
-  publish, an agent does not: theme changes go through a theme work and a
-  person's approval (`SKILL.md`).
-- `blcf_live_…` (older) or `blcf_k2_…` (current): **API key**
-  (`BLOCOFY_API_TOKEN`; the CLI reads the same value as `BLOCOFY_API_KEY`
-  with `BLOCOFY_API_URL` for theme-work commands). A new key is created with
-  the "theme development" profile: it reads and works on drafts and cannot
-  publish; that is the profile an agent should hold. Scoped per site
-  (pages, content, media, themes…). Never commit; never paste into any agent
-  config file as a literal (`.mcp.json`, `.codex/config.toml`,
-  `.gemini/settings.json`, `.cursor/mcp.json`, `opencode.jsonc`, …): the
-  config reads the `BLOCOFY_API_TOKEN` environment variable (syntax per agent:
-  kit README, "Connect a site"). If a literal ever lands in a committed file,
-  rotate the token in the admin panel.
+- **CLI** (`blocofy agent setup`, or `blocofy login`): theme files, local
+  preview, media upload. It can write into a theme work the same person started
+  over MCP. It cannot send that work for approval or publish it.
+- **MCP** (the agent opens the browser on first use): everything else. The
+  consent screen may show every box already ticked. Two of them are called
+  **Yayınla** (Publish):
+  - **Sayfalar → Yayınla** (Pages): keep it ticked. Publishing the pages inside
+    a theme work needs it. It also technically lets the agent publish pages of
+    the live theme; the agent asks first because this kit tells it to
+    (`live-writes.md`), the platform does not stop it.
+  - **Tema dosyaları → Yayınla** (Theme files): **untick it.** The kit never
+    uses it, and with it the agent could put a theme live without the approval
+    page. A theme work itself always needs a person's approval.
+  - A box that is not shown is not needed or not theirs to give.
+- Both are for the same person and the same site. `blocofy target` and
+  `get_site` name the **site**; neither names the person, so ask.
+- A sign-in that ended is renewed by the person, in the browser. After an MCP
+  renewal the old theme work is out of reach (`SKILL.md`, table).
+
+API keys still exist for CI and servers. This kit does not use them: kit
+README, "Advanced: API keys".
 
 ## Two MCP addresses
 
-| Address | Credential | Reaches |
+| Address | Sign-in | Reaches |
 |---|---|---|
-| `https://app.blocofy.com/mcp/<slug>` | API key, or a person's sign-in | one site. The kit's site template uses this |
-| `https://mcp.blocofy.com/mcp` | a person's sign-in only (OAuth, no API key) | every site the person picked on the consent screen |
+| `https://app.blocofy.com/mcp/<slug>` | the person's browser sign-in | one site. `blocofy agent setup` writes this one |
+| `https://mcp.blocofy.com/mcp` | the person's browser sign-in | every site the person picked on the consent screen |
 
-A build in a site folder stays on the site address: one folder, one site, and
-the API key in `.env.local` works only there. The account address is what a
+A build in a site folder stays on the site address: one folder, one site. The
+account address is what a
 person adds to Claude, ChatGPT and the like from the panel's "Connect your AI
 app" card. When your `blocofy` tools come from that address:
 
@@ -64,21 +73,18 @@ app" card. When your `blocofy` tools come from that address:
 
 The theme-change rules in `SKILL.md` are the same on both addresses.
 
-## CLI credential gotcha
+## The CLI and several sites
 
-`blocofy login` writes `~/.blocofy/credentials.json` (machine-global). In an
-agency with several sites this WILL point at the wrong site eventually. Rule:
-
-```bash
-export BLOCOFY_URL=…            # from .env.local
-export BLOCOFY_TOKEN=$BLOCOFY_CLI_TOKEN
-blocofy status                  # ALWAYS verify the site before any write
-```
+An agency machine is signed in to several sites. The folder decides which one
+the CLI uses, so run every command from the site folder and check
+`blocofy target` before the first write. `BLOCOFY_*` variables left in the
+terminal from the old key-based setup conflict with the folder and the CLI
+refuses to run: open a new terminal without them.
 
 ## Preview links
 
 - The `theme dev` signed preview (`?preview=<jwt>`, ~7h) is **retired**.
-  Draft preview = per-page link (platform SKILL §3).
+  Draft preview = `create_preview_link` (platform SKILL §3).
 - The `url` is returned **once** and works for anyone who has it → cache it
   in `.blocofy-build/session/` (never commit), revoke when done.
 - Expired or revoked links **silently render live content** — no error.

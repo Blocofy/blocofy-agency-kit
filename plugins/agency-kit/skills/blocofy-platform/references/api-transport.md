@@ -1,41 +1,22 @@
-# API transport conventions
+# Errors and repeats
 
-Base URL: `https://app.blocofy.com/api/v1` · Auth: `Authorization: Bearer $BLOCOFY_API_TOKEN`
+The CLI and the MCP tools do the transport. What is left for the agent is
+reading the answer.
 
-## Use curl, not python urllib
-
-`app.blocofy.com` sits behind Cloudflare; python `urllib`'s default signature
-is blocked (403, error code 1010). Rules:
-
-- Shell recipes: plain `curl`.
-- Python tooling: shell out to curl (`subprocess.run(["curl", …])`) for
-  app.blocofy.com; urllib is fine for fetching the site's own public pages.
-- JSON bodies with Turkish characters: write to a temp file and use
-  `--data-binary @file.json` — avoids shell-quoting bugs (apostrophes in
-  Turkish text break single-quoted inline JSON in zsh).
-
-## `api.sh`
-
-Run from the site folder; `<skill-dir>` is this skill's folder (`SKILL.md`,
-Terms).
-
-```bash
-bash <skill-dir>/scripts/api.sh GET  "/pages?limit=5"
-bash <skill-dir>/scripts/api.sh POST "/pages/<id>/publish"
-bash <skill-dir>/scripts/api.sh PATCH "/pages/<id>" @document.json
-```
-
-Reads `$BLOCOFY_API_TOKEN`; prints raw JSON to stdout. Pipe to `python3 -m json.tool`
-or `python3 -c …` for extraction.
-
-## Error shape and common statuses
-
-- Validation: `422 validation_failed` with `details[{field,label,message}]` —
-  invalid field types are rejected loudly, never silently coerced (exception: relation values, see binding.md).
-- Conflicts: `409` (duplicate slug+locale, live-theme writes without
-  `allow_live`, deleting non-empty collections).
-- Intermittent `502/504` under load: for requests that are safe to repeat
-  (reads, updates of a known record), retry 2–3 times with a short backoff.
-  A create is different: the first request may have succeeded. After a
-  failed create, list or read first and repeat it only if nothing was
-  created. `POST /media` is never retried blind (`media.md`).
+- Validation: `validation_failed` with `details[{field,label,message}]` —
+  invalid field types are rejected loudly, never silently coerced (exception:
+  relation values, see `binding.md`).
+- Conflicts: a duplicate slug + locale, a write to the live theme without
+  `allow_live`, deleting a collection that still has entries, or a stale
+  `expected_version` (`current_version` names the new one: read, merge, send
+  again).
+- Plan limits: `quota_exceeded`, or a message that names the limit. Repeating
+  does not help; tell the person.
+- Intermittent `502/504` under load: for calls that are safe to repeat (reads,
+  updates of a known record), retry 2–3 times with a short backoff. A create is
+  different: the first call may have succeeded. After a failed create, list or
+  read first and repeat it only if nothing was created. `start_theme_work` is
+  safe to repeat with the same `idempotency_key`. An upload is never repeated
+  blind (`media.md`).
+- Checking the site's own **public** pages: plain `curl` works; some HTTP
+  libraries' default signatures are blocked at the edge.

@@ -17,9 +17,9 @@ tools).
    gibberish text, palette drift, wrong mood. Regenerate rejects with adjusted
    prompt/model — don't ship "close enough".
 6. **Download** via the returned `url` (token-expiring — download immediately).
-7. **Upload to Blocofy**: platform `references/media.md` recipe
-   (`-F "file=@f;type=<mime>"`, descriptive titles in the site's language). Record
-   `id`+`filename` pairs.
+7. **Upload to Blocofy**: `blocofy media upload <file> --alt "<text in the
+   site's language>" --json` (platform `references/media.md`). Record the `id`
+   and `url` pairs.
 8. **Wire in**: the site's CDN URLs into section settings / page documents /
    collection entries. Never leave a generation-service URL in shipped content.
 9. **Register** every asset in `.blocofy-build/media-registry.json`

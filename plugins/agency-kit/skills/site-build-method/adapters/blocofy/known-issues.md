@@ -10,6 +10,11 @@ olarak yaz. Geçici çözüm yalnız test hâlâ başarısızsa uygulanır; "dü
 geçici çözümü yeniden test başarısız olmadıkça uygulanmaz. "Tasarım gereği" yazan
 satırların kuralı `README.md`'dedir.
 
+REST uçlarını (`PATCH /site`, `POST /pages` gibi) yazan tarifleri aynı işi yapan MCP aracıyla dene
+(`update_site` ve `get_site`, `create_page` ve `update_page`, `add_chrome_section`,
+`update_theme_settings`); anahtar isteme. MCP karşılığı olmayan satırı atla ve atladığını yaz.
+PS-09'u da atla: tarayıcı girişinde `--name` ayrı taslak açmaz, dosyaları klasörde kayıtlı çalışmaya yazar.
+
 Yeniden test tarifleri yazım içeriyorsa taslakta ya da tema çalışmasında dene. Site
 ayarı, yayınlanmış kayıt ve silme gibi önizlemesi olmayan bir yazım gerekiyorsa
 `blocofy-platform` `references/live-writes.md`'deki durak geçerlidir.
@@ -36,9 +41,9 @@ ayarı, yayınlanmış kayıt ve silme gibi önizlemesi olmayan bir yazım gerek
 | PS-18 | `blocofy pages pull` canlı olmayan instance sayfalarını da indiriyor | 2026-09-15 kısmen; bkz. PS-19 | pull, instance'a göre say | Çıktıyı instance id'sine göre filtrele | Yanlış sayfa düzenleme riski | Yalnız hedef instance iniyor |
 | PS-19 | `blocofy pages pull` iki dilde aynı slug'ı tek dosyaya yazıyor | 2026-09-15 sürüyor | İki dil açıkken `pages pull`, dosya sayısı ve `locale` alanları | Pull çıktısına güvenme; gerekirse `slug` + `locale` içeren elle hazırlanmış dosyayla `pages push` | Bir dilin yerel kopyası sessizce kaybolur | Dil başına ayrı dosya |
 | PS-20 | İkinci dilde görselli/bloklu sayfa yayınlanamıyor (`media_review_required`) | 2026-09-15 blok kimliği hatası düzeldi; **görsel kararı tasarım gereği** (panelden) | Görselli sayfanın ikinci dil sürümüne publish; `error.details.blockers` | Kalıcı kural (`README.md`): ikinci dilde her görsel/video için panelde karar + alt metin ya da Dekoratif. Sayfayı önce varsayılan dildeki karşılığına bağla | Kararlar verilmeden ikinci dil sayfası yayınlanmaz | Karar API ile verilebiliyorsa otomasyona alınır |
-| PS-21 | Tema çalışması yayınlanınca çalışma içindeki taslak sayfalar canlıya boş çıkıyor | 2026-11-30 tasarım gereği (sayfa kendi yayınlı revizyonunu gösterir) | Çalışmada bir sayfayı taslak bırak, onaya gönder, yayın sonrası render | Onaydan önce `work-pages.py <theme> --publish`, temiz çıkmalı | Canlıda boş sayfalar | Yayın, taslak sayfa varken uyarıyor ya da reddediyor |
-| PS-22 | MCP ile başlatılan çalışmaya CLI `theme push --work` reddediliyor | 2026-11-30 tasarım gereği (çalışma onu başlatan anahtarın) | MCP `start_theme_work`, sonra CLI push | `push-rest.py` (aynı API anahtarıyla REST) ya da çalışmayı baştan CLI ile başlat | Push kanalı yarıda değişemez | CLI aynı sitenin API anahtarını taşıyınca kabul ediyor |
-| PS-23 | İlişki alanına metin değer yazınca sessizce düşüyor | 2026-11-30 sürüyor | `relation` alanına slug yaz, GET ile oku | Kayıt id'sini yaz; id haritasını depoya kaydet (`binding.md`) | Bağlantılar kaybolur, hata yok | 422 dönüyor ya da slug kabul ediliyor |
-| PS-24 | `/pages` listesi `theme_instance` filtresini yok sayıyor | 2026-12-01 sürüyor | `GET /pages?theme_instance=<h>` sonuçlarını say | Tümünü sayfala, istemcide filtrele (`work-pages.py`) | Yanlış tema sayfalarını işleme riski | Filtre uygulanıyor |
-| PS-25 | Form şemasında tekrarlanan alan grubu ve koşullu alan (`visibleIf`) yok; `title_label` kabul edilmiyor | 2026-11-30 sürüyor | Form oluştur, alanları GET ile oku | Tekrarı sabit sayıda alanla, koşulu tema JS'iyle çöz | Teklif formları uzuyor | Şema bu tipleri kabul ediyor |
+| PS-21 | Tema çalışması yayınlanınca çalışma içindeki taslak sayfalar canlıya boş çıkıyor | 2026-11-30 tasarım gereği (sayfa kendi yayınlı revizyonunu gösterir) | Çalışmada bir sayfayı taslak bırak, onaya gönder, yayın sonrası render | Onaydan önce sayfa denetimi (`blocofy-platform`, baştaki akış, adım 7) | Canlıda boş sayfalar | Yayın, taslak sayfa varken uyarıyor ya da reddediyor |
+| PS-22 | MCP ile başlatılan çalışmaya CLI `theme push --work` reddediliyor | 2026-12-24 değişti: aynı kişinin CLI girişi kabul edilir, anahtarla ya da panelden başlatılan çalışma edilmez | MCP `start_theme_work`, sonra CLI push | CLI'ye ve MCP'ye aynı kişiyle giriş yap; olmuyorsa MCP ile yeni çalışma başlat | Push kanalı yarıda değişemez | Aynı kişinin girişiyle push kabul ediliyor |
+| PS-23 | İlişki alanına metin değer yazınca sessizce düşüyor | 2026-11-30 sürüyor | `relation` alanına slug yaz, `get_entry` ile oku | Kayıt id'sini yaz; id haritasını depoya kaydet (`binding.md`) | Bağlantılar kaybolur, hata yok | 422 dönüyor ya da slug kabul ediliyor |
+| PS-24 | Sayfa listesi temaya göre süzülemiyor | 2026-12-24 sürüyor | `list_pages` parametrelerine bak | Sonuna kadar gez, `theme_instance`'a göre ayır (`blocofy-platform`, sayfa denetimi) | Yanlış tema sayfalarını işleme riski | Filtre uygulanıyor |
+| PS-25 | Form şemasında tekrarlanan alan grubu ve koşullu alan (`visibleIf`) yok; `title_label` kabul edilmiyor | 2026-11-30 sürüyor | Panelde form oluştur, alanlarını panelde kontrol et | Tekrarı sabit sayıda alanla, koşulu tema JS'iyle çöz | Teklif formları uzuyor | Şema bu tipleri kabul ediyor |
 | PS-26 | `theme dev` ilk istekte 504 | 2026-11-30 aralıklı | `theme dev` başlat, ilk sayfayı aç | Bir kez yeniden dene | Yanlış negatif | İlk istek 200 |

@@ -69,7 +69,7 @@ Media-library URLs (`/cdn/<id>/…`, `/assets/<id>`) written into entry `data`
 returns the id, not the URL. External URLs are stored as-is. Always render
 through `image_url`, which accepts both:
 `{{ item.data.image | image_url: 'width=800&format=webp' }}`.
-Need the URL in an API read? `?include=media` (MCP `include_media: true`)
+Need the URL when reading? `include_media: true` on `get_entry` / `list_entries`
 adds a separate `media` object; `data` keeps the id.
 
 ## Section schema types that power the editor
@@ -85,8 +85,8 @@ adds a separate `media` object; `data` keeps the id.
 ## Collection CRUD traps
 
 - `update_collection` with `field_schema` **replaces the whole schema** —
-  GET first, modify, send the FULL list, check `removed_fields: []` in the reply.
-- Entry `data` on update is also full-replace: GET → merge → PATCH.
+  read it with `get_collection` first, modify, send the FULL list, check `removed_fields: []` in the reply.
+- Entry `data` on update is also full-replace: `get_entry` → merge → `update_entry`.
 - `multi_select` values must match the declared options; add options via a
   full-schema update before writing entries that use them.
 - Collections with `content_page: true` give each entry its own routed page
@@ -103,10 +103,10 @@ adds a separate `media` object; `data` keeps the id.
   slug. Its picker in the panel lists only **published** entries (up to 100),
   so the rows look empty while the target entries are draft; a slug rename
   orphans the rows. Fill such rows on the day the targets are published.
-- **Bulk entries:** `POST /content/<key>/entries/import` with every record
+- **Bulk entries:** `import_entries` (`dry_run: true` first) with every record
   `status: draft`; entries of routed collections stay draft until the theme
   that renders them is live (`live-writes.md`).
 - **Id maps are not secrets.** Keep the slug→id map and the media registry
   (`media_id`, `media_url` per file) in `.blocofy-build/` and commit them; only
-  preview links and tokens belong in the gitignored `session/` folder. A
+  preview links belong in the gitignored `session/` folder. A
   handover without the map cannot update relations.

@@ -20,15 +20,15 @@ parent folder.
 
 ```
 One site:
-  my-site/          <- keys and agent files live here; start your agent here
+  my-site/          <- the site's files live here; start your agent here
 
 Several sites:
   site-a/           <- start your agent here to work on site A
   site-b/           <- a separate terminal and a separate agent session for site B
 ```
 
-- Everything that belongs to a site (keys, the agent's connection file,
-  `AGENTS.md`, build files) stays in that site's folder. Put none of it in a
+- Everything that belongs to a site (the agent's connection file, `AGENTS.md`,
+  the theme, build files) stays in that site's folder. Put none of it in a
   parent folder: several agents read configuration from parent folders too and
   would apply it to every site below.
 - With one site you may install the skills into the site folder. With several
@@ -38,45 +38,39 @@ Several sites:
 
 Bu depo, yapay zekâ ajanınıza Blocofy CMS üzerinde briften yayına kadar site kurmayı öğreten altı
 skill (beceri paketi) içerir. İçinde müşteri verisi yoktur. Her site tek bir klasördür ve ajan hep
-o klasörün içinde başlatılır. Birden çok siteniz varsa her siteye ayrı klasör açın; anahtarlar ve
-bağlantı dosyaları üst klasörde durmaz.
+o klasörün içinde başlatılır. Birden çok siteniz varsa her siteye ayrı klasör açın.
 
-1. **Skill'leri kurun** (bilgisayar başına bir kez; Node 22.20 veya üstü gerekir). Claude Code'da
-   eklenti (plugin) olarak: `claude plugin marketplace add Blocofy/blocofy-agency-kit`, ardından
+Anahtar ya da token kopyalamazsınız. Blocofy'ye iki kez tarayıcıdan giriş yaparsınız: biri CLI, biri
+ajanınız için. Node 22.20 veya üstü gerekir.
+
+1. **Skill'leri ve CLI'yi kurun** (bilgisayar başına bir kez). Claude Code'da:
+   `claude plugin marketplace add Blocofy/blocofy-agency-kit`, ardından
    `claude plugin install agency-kit@blocofy`. Diğer ajanlarda:
-   `npx skills add Blocofy/blocofy-agency-kit --skill '*' -g`.
-2. **Blocofy CLI'yi kurun:** `npm i -g @blocofy/cli`.
-3. **Site klasörünü hazırlayın.** Depoyu indirin ve betiği çalıştırın:
-   `git clone https://github.com/Blocofy/blocofy-agency-kit`, ardından
-   `bash blocofy-agency-kit/setup.sh --site-folder <site klasörü> --agent <ajanınız>`.
-   Betik `AGENTS.md`, `.gitignore`, boş bir `.env.local` ve ajanınızın bağlantı dosyasını oluşturur;
-   var olan hiçbir dosyaya dokunmaz. Sayfa denetimleri için aynı klasörde
-   `npm i playwright && npx playwright install chromium` komutunu çalıştırın.
-4. **İki anahtar oluşturun.** Blocofy panelinde *Ayarlar → Bağlantılar ve anahtarlar* ekranında
-   *Yeni API anahtarı* (profil *Tema geliştirme* olarak kalsın) ve *Yeni CLI token'ı*. Bu ekranı
-   yalnız site sahibi görür.
-5. **`.env.local` dosyasında yalnız üç değeri doldurun:** `BLOCOFY_URL` (sitenin adresi),
-   `BLOCOFY_API_TOKEN` (API anahtarı), `BLOCOFY_CLI_TOKEN` (CLI token'ı). Alttaki üç satıra dokunmayın.
-6. **Anahtarları yükleyin ve sınayın.** Site klasöründe `set -a; . ./.env.local; set +a`, ardından
-   `curl -s https://app.blocofy.com/api/v1/ping -H "Authorization: Bearer $BLOCOFY_API_TOKEN"`.
-   Yanıtta `"ok": true` ve sitenizin adı görünmelidir.
-7. **Ajanı AYNI terminalden başlatın** (`claude`, `codex`, `gemini` ya da `opencode`). Başka bir
-   siteye geçerken yeni bir terminal açın; eski terminal ilk sitenin anahtarlarını taşır.
-8. **İsteğinizi yazın:** örneğin "bu müşteri için yeni bir Blocofy sitesi kur".
+   `npx skills add Blocofy/blocofy-agency-kit --skill '*' -g`. CLI için: `npm i -g @blocofy/cli`.
+2. **Klasörü siteye bağlayın.** Kendi terminalinizde:
+   `npx @blocofy/cli@latest agent setup ./sitem --site <site> --agent <ajanınız>`. `<site>`, sitenizin
+   `.myblocofy.com` ile biten URL'sinin ilk parçasıdır. Komut tarayıcıyı açar, onayınızı alır ve
+   klasöre ajanınızın bağlantı dosyasını yazar.
+3. **Ajanı o klasörde açın ve Blocofy bağlantısını onaylayın.** İzin ekranında iki ayrı
+   **Yayınla** kutusu vardır. **Sayfalar → Yayınla** işaretli kalsın: ajan yeni temanın sayfalarını bununla
+   hazırlar. **Tema dosyaları → Yayınla** kutusunun işaretini kaldırın: kit bunu kullanmaz. Tema
+   değişikliğini önizlemeye bakıp siz onaylarsınız. Sayfa izni teknik olarak canlı sayfaları da kapsar;
+   ajan canlıda bir şey değiştirmeden önce size sorar.
+4. **İsteğinizi yazın:** örneğin "bu müşteri için yeni bir Blocofy sitesi kur".
 
-Durum: paket Claude Code'da denendi; Codex, Gemini CLI ve OpenCode'da kurulum ve bağlantı dosyası
-kısmen doğrulandı; diğerleri yalnız belgeye göre yazıldı. Ayrıntılı kılavuz aşağıda ve İngilizce:
-[Install the skills](#install-the-skills) ve [Connect a site](#connect-a-site).
+0.6 sürümünden geliyorsanız [Moving from 0.6](#moving-from-06) bölümüne bakın. Ayrıntılı kılavuz
+aşağıda ve İngilizce: [Install the skills](#install-the-skills), [Connect a site](#connect-a-site).
 
 ## What you need first
 
 | Need | Why | Where |
 |---|---|---|
 | An agent that loads Agent Skills and can connect to an MCP server | it reads the skills and does the work | see the table in the next section |
-| A Blocofy site, and its owner's help | the kit builds on it; only the site owner can create the keys | https://blocofy.com |
+| A Blocofy site you can sign in to | the kit builds on it. The browser sign-in is open to the site's owner and to a partner agency's team on that site; other team members cannot approve it | https://blocofy.com |
 | Node 22.20 or newer | the universal installer needs it, and it also covers the Blocofy CLI and the QA scripts | https://nodejs.org |
-| `curl`, `jq`, `bash` | the helper scripts | preinstalled or from your package manager (`brew`, `apt`, `winget`). On Windows use Git Bash or WSL: the commands in this file are bash |
-| Playwright with a browser | page checks and reference recon | installed in the site folder, "Connect a site" step 6 |
+| The Blocofy CLI, 0.19 or newer | connects the folder, sends theme files and images | `npm i -g @blocofy/cli` |
+| `curl`, `bash` | the helper scripts | preinstalled or from your package manager (`brew`, `apt`, `winget`). On Windows use Git Bash or WSL: the commands in this file are bash |
+| Playwright with a browser | page checks and reference recon | installed in the site folder; the agent asks when it needs it, or run `npm i playwright && npx playwright install chromium` there |
 | The GSAP skills (optional, recommended) | motion guidance the theme skill refers to | installed in the next section |
 | An image-generation MCP server (optional, paid) | only if you want generated images or video. The media skill is written for the Freepik/Magnific server and has been used only from Claude Code | your agent's MCP or connector settings |
 
@@ -89,7 +83,8 @@ the `modern-web-guidance` package through `npx` when it runs.
 This section was checked on 2026-11-20. Agents change quickly, so trust the
 Status column:
 
-- **tested**: the maintainers have built sites with the kit in this agent.
+- **tested**: the maintainers have built sites with the kit in this agent. The
+  browser sign-in of version 0.7 is newer than those builds.
 - **partly checked**: the maintainers installed the skills with the universal
   installer (version 1.7.4) and confirmed with the agent's own commands what
   the Status cell says. No agent session was run and nobody has built a site
@@ -102,13 +97,13 @@ Status column:
 | Agent | Recommended install | Other route | Status |
 |---|---|---|---|
 | Claude Code | plugin | none | tested |
-| Codex CLI | universal installer | plugin (not run) | partly checked: the installer places all six skills in `.agents/skills`, where the Codex documentation says it reads them, and Codex 0.162 accepts the connection settings; no session run |
-| Gemini CLI | universal installer | none | partly checked: `gemini skills list` (0.30) lists all six skills; Gemini CLI loaded the connection file and tried to connect (it asked to authenticate, because a placeholder key was used); no session run |
-| OpenCode | universal installer | none | partly checked: `opencode debug skill` (1.14) lists all six skills and `opencode debug config` resolves the older-shape connection file; no session run |
+| Codex CLI | universal installer | plugin (not run) | partly checked: the installer places all six skills in `.agents/skills`, where the Codex documentation says it reads them, and Codex 0.162 accepted the connection file of version 0.6; no session run |
+| Gemini CLI | universal installer | none | partly checked: `gemini skills list` (0.30) lists all six skills; Gemini CLI loaded the connection file of version 0.6; no session run |
+| OpenCode | universal installer | none | partly checked: `opencode debug skill` (1.14) lists all six skills and `opencode debug config` resolved the connection file of version 0.6; no session run |
 | Copilot CLI | universal installer | plugin (not run) | docs only |
 | Cursor (now Grok Build; same `.cursor/mcp.json`) | universal installer | none | docs only |
 | Amp | universal installer | none | docs only |
-| Devin and Windsurf | universal installer | none | docs only; no Blocofy connection file, see "Connect a site" step 5 |
+| Devin and Windsurf | universal installer | none | docs only; reads no connection file from the folder, see "Connect a site" step 3 |
 | Any other agent that loads Agent Skills | universal installer, if it lists your agent | none | docs only |
 
 ### Claude Code: the plugin
@@ -221,231 +216,119 @@ bash blocofy-agency-kit/setup.sh --help
 If you leave out `--agent`, the script assumes `claude-code` and says so in
 its first line. It prints what is missing and where to get it, and ends with a
 `RESULT:` line. Exit code 0 means done, 1 a step failed, 2 a prerequisite is
-missing. A second mode, `--site-folder`, prepares a site folder; step 2 below
-uses it.
+missing. It no longer prepares a site folder: `blocofy agent setup` does that.
 
 ## Connect a site
 
-Do steps 2 to 9 once per site. Blocofy's own guide is in the panel under
+There is no key to create or paste. You sign in through the browser twice, once
+for the CLI and once for the agent. Blocofy's own guide is in the panel under
 **Başlarken** (Getting started) and at https://docs.blocofy.com (in Turkish).
-The script in step 2 prints this same list, with the same numbers, and marks
-what it has already done.
 
-1. **Install the Blocofy CLI** (once per machine).
+1. **Install the skills and the CLI** (once per machine): the section above,
+   and `npm i -g @blocofy/cli`.
 
-   ```bash
-   npm i -g @blocofy/cli
-   ```
-
-2. **Prepare the site folder.** The fast way is the setup script. It needs a
-   clone of this repository; the folder may be new or an existing one.
+2. **Connect the folder.** Run this in your own terminal. The folder may be new
+   or one you already have:
 
    ```bash
-   git clone https://github.com/Blocofy/blocofy-agency-kit    # skip if you already have it
-   bash blocofy-agency-kit/setup.sh --site-folder /path/to/your-site --agent <your agent>
+   npx @blocofy/cli@latest agent setup ./my-site --site <site> --agent <agent>
    ```
 
-   Agent names: `claude-code`, `codex`, `gemini-cli`, `copilot`, `cursor`,
-   `opencode`, `amp`. The script creates `AGENTS.md`, `.gitignore`, an empty
-   `.env.local` (readable only by you) and the connection file from step 5.
-   For `claude-code` it also creates `CLAUDE.md`. It never overwrites a file
-   that is already there and it writes no key.
+   `<site>` is the first part of the site's `.myblocofy.com` address. Agent
+   names: `claude-code`, `codex`, `gemini-cli`, `github-copilot`, `cursor`,
+   `opencode`, `amp`, `windsurf`. The command opens the browser, asks you to
+   approve the CLI, and then writes to the folder which site it belongs to
+   (`.blocofy/`), the site's address in your agent's connection file, and the
+   missing `.gitignore` lines. It keeps other servers in the connection file and
+   stops if that file already has a different `blocofy` entry. It publishes
+   nothing and can be run again.
 
-   By hand instead: copy the files from
-   `plugins/agency-kit/skills/blocofy-platform/assets/site-template/` into the
-   site folder. Copy `gitignore` as `.gitignore` and `env.local.example` as
-   `.env.local`; they have no leading dot in the template. If you installed
-   the skills without cloning, the same folder is inside the installed
-   `blocofy-platform` skill under `assets/site-template/`. If the site folder
-   is a git repository, make sure `.env.local` is in its `.gitignore` before
-   the first commit.
+3. **Open your agent in that folder and approve its connection.** The
+   Blocofy screen has two boxes called **Yayınla** (Publish), and both may
+   already be ticked:
 
-3. **Create two keys in the Blocofy panel**, under
-   *Ayarlar → Bağlantılar ve anahtarlar* (Settings → Connections and keys).
-   Only the site owner sees this screen.
-   - *Yeni API anahtarı* (New API key). Keep the default profile, *Tema
-     geliştirme* (Theme development): it reads the site and works on drafts and
-     cannot publish. The key is shown once.
-   - *Yeni CLI token'ı* (New CLI token).
+   - **Sayfalar → Yayınla** (Pages): keep it ticked. The agent needs it to
+     prepare the pages of a new theme. Adding it later means starting the
+     current theme work again.
+   - **Tema dosyaları → Yayınla** (Theme files): untick it. The kit does not use
+     it, and with it the agent could put a theme live without your approval.
 
-4. **Fill in three values in `.env.local`** in the site folder: the site's
-   address, the API key and the CLI token. Leave the last three lines exactly
-   as they are. Quote a value that contains spaces or symbols. The whole file:
+   | Agent | How to sign it in | Connection file |
+   |---|---|---|
+   | Claude Code | type `/mcp`, pick `blocofy` | `.mcp.json` |
+   | Codex CLI | open it once and trust the folder, then run `codex mcp login blocofy` | `.codex/config.toml` |
+   | Gemini CLI | type `/mcp auth blocofy` | `.gemini/settings.json` |
+   | OpenCode | run `opencode mcp auth blocofy` in the folder | `opencode.jsonc` |
+   | Amp | run `amp mcp approve blocofy` in the folder, then open Amp | `.amp/settings.json` |
+   | Copilot CLI, Cursor | it asks when it first connects | `.mcp.json`, `.cursor/mcp.json` |
+   | Devin and Windsurf | add the address the command printed to the agent's own MCP settings | none in the folder |
 
-   ```bash
-   BLOCOFY_URL=
-   BLOCOFY_API_TOKEN=
-   BLOCOFY_CLI_TOKEN=
-   BLOCOFY_TOKEN="$BLOCOFY_CLI_TOKEN"
-   BLOCOFY_API_KEY="$BLOCOFY_API_TOKEN"
-   BLOCOFY_API_URL=https://app.blocofy.com
-   ```
+   The table follows each agent's documentation. The maintainers have signed in
+   this way only from Claude Code.
 
-   The two `$` lines give the Blocofy CLI the same keys under the names it
-   reads, so you type each key once. With these in place the CLI needs no
-   separate login. The file is meant to be loaded by a shell, as in step 7. A
-   tool that reads it without a shell (for example direnv's `dotenv`) does not
-   fill in the two `$` lines; use the shell line from step 7 or a loader that
-   runs the file as shell (for example direnv's `source_env`).
+4. **Say what you want**, for example "start a new Blocofy site for this
+   client". The agent checks both sign-ins, reads the site's name back to you,
+   and adds the files it needs (`AGENTS.md`, `.blocofy-build/`, `theme/`).
 
-5. **Tell your agent where the Blocofy connection is.** This is one small
-   file in the site folder. The script in step 2 already created it for the
-   agent you named; this step is the reference. The server is always named
-   `blocofy`. The file holds the **name** of the variable,
-   `BLOCOFY_API_TOKEN`, and never the key itself. Ready-made copies are in the
-   template's `mcp/` folder.
+What the agent can and cannot do with these sign-ins: it works on drafts and
+asks you before anything visitors can see changes. A theme change goes live
+only after you have seen its preview and approved it. The Pages permission also
+covers pages that are already live: there the agent asks first because the kit
+tells it to, not because Blocofy stops it.
 
-   The address is per site: `https://app.blocofy.com/mcp/<site slug>`
-   (`/api/v1/mcp` answers 404; checked 2026-12-01). The slug is the
-   `site.slug` that `/api/v1/ping` returns for your API key. `setup.sh
-   --site-slug <slug>` writes it into the file; otherwise replace
-   `__SITE_SLUG__` by hand. `doctor.sh` checks that the file matches the
-   key's site and, while the placeholder is still there, prints the one-line
-   command that fills it in.
+**If something is refused**
 
-   Claude Code and Copilot CLI, `.mcp.json`:
+- Ask the agent to run the `blocofy-platform` skill's doctor script. It names
+  what is missing: the CLI version, the CLI sign-in, the folder's site or the
+  connection file.
+- "Not signed in" for the CLI: run the command from step 2 again.
+- "Not signed in" for the agent: repeat step 3.
+- `SECRET_STORE_UNAVAILABLE` (WSL, or Linux without a desktop): the CLI found no
+  system keychain. Install `secret-tool` and use a desktop session, or add
+  `--insecure-storage` to the command from step 2; the sign-in is then kept in a
+  plain file that only your user can read.
+- The skills run shell commands that need network access. An agent that runs
+  commands in a sandbox (Codex CLI does by default) must be allowed network
+  access for this folder, or it will ask you to approve those commands.
+- To write the connection file by hand, copy it from the template's `mcp/`
+  folder (`plugins/agency-kit/skills/blocofy-platform/assets/site-template/mcp/`).
+  Its README names the file for each agent.
 
-   ```json
-   { "mcpServers": { "blocofy": {
-     "type": "http",
-     "url": "https://app.blocofy.com/mcp/__SITE_SLUG__",
-     "headers": { "Authorization": "Bearer ${BLOCOFY_API_TOKEN}" } } } }
-   ```
+**Several sites.** Run step 2 once in each site's folder. The folder decides
+which site the CLI and the agent work on, so check the site name the agent
+reads back.
 
-   Codex CLI, `.codex/config.toml`. Codex does not load this file until you
-   have trusted the folder (checked on Codex 0.162), so trust the site folder
-   when Codex asks:
+## Moving from 0.6
 
-   ```toml
-   [mcp_servers.blocofy]
-   url = "https://app.blocofy.com/mcp/__SITE_SLUG__"
-   bearer_token_env_var = "BLOCOFY_API_TOKEN"
-   ```
+Version 0.6 used an API key and a CLI token in `.env.local`. Your theme and
+build files stay as they are.
 
-   `bearer_token_env_var` takes the name of the variable, exactly as written
-   here. Never put the key itself in this field: it would not work, and
-   `codex mcp list` would print it on screen.
+1. Update the skills (`claude plugin update agency-kit@blocofy`, or
+   `npx skills update -g`) and the CLI (`npm i -g @blocofy/cli`).
+2. Open a **new terminal** and do not load `.env.local` in it. The old
+   variables conflict with the folder's site and the CLI refuses to run.
+3. In your agent's connection file, delete the old `blocofy` entry. It carries
+   a header that expects the key. OpenCode: also delete the lines that start
+   with `//`, or the setup command cannot read the file.
+4. Run step 2 of "Connect a site" in the same folder, then step 3.
+5. Delete the `BLOCOFY_*` lines from `.env.local`. In the panel, under *Ayarlar
+   → Bağlantılar ve anahtarlar*, close the old API key and CLI token if nothing
+   else uses them. Only the site owner sees that screen.
+6. A theme work that was started with the old key stays with that key. Finish
+   it from the panel or cancel it there, and let the agent start a new one.
 
-   Gemini CLI, `.gemini/settings.json` (the `context` line makes Gemini CLI
-   read `AGENTS.md`):
+In a folder from 0.6, `AGENTS.md` still tells the agent about keys. The agent
+does not overwrite it: ask it to show you the difference from the template and
+update the file with it.
 
-   ```json
-   { "context": { "fileName": ["AGENTS.md", "GEMINI.md"] },
-     "mcpServers": { "blocofy": {
-       "httpUrl": "https://app.blocofy.com/mcp/__SITE_SLUG__",
-       "headers": { "Authorization": "Bearer ${BLOCOFY_API_TOKEN}" } } } }
-   ```
+## Advanced: API keys
 
-   Cursor, `.cursor/mcp.json`:
-
-   ```json
-   { "mcpServers": { "blocofy": {
-     "url": "https://app.blocofy.com/mcp/__SITE_SLUG__",
-     "headers": { "Authorization": "Bearer ${env:BLOCOFY_API_TOKEN}" } } } }
-   ```
-
-   OpenCode, `opencode.jsonc`, current shape. It is the shape in the current
-   OpenCode documentation. It has not been run, and OpenCode 1.14 rejects it
-   with "Invalid input mcp.servers". The script copies this one:
-
-   ```json
-   { "$schema": "https://opencode.ai/config.json",
-     "mcp": { "servers": { "blocofy": {
-       "type": "remote",
-       "url": "https://app.blocofy.com/mcp/__SITE_SLUG__",
-       "oauth": false,
-       "headers": { "Authorization": "Bearer {env:BLOCOFY_API_TOKEN}" } } } } }
-   ```
-
-   OpenCode, `opencode.jsonc`, older shape. OpenCode 1.14 reads it correctly
-   (checked with `opencode debug config`). Use it if you get the error above.
-   The template has it as `mcp/opencode.older.jsonc`:
-
-   ```json
-   { "$schema": "https://opencode.ai/config.json",
-     "mcp": { "blocofy": {
-       "type": "remote",
-       "url": "https://app.blocofy.com/mcp/__SITE_SLUG__",
-       "oauth": false,
-       "headers": { "Authorization": "Bearer {env:BLOCOFY_API_TOKEN}" } } } }
-   ```
-
-   Amp, `.amp/settings.json`:
-
-   ```json
-   { "amp.mcpServers": { "blocofy": {
-     "url": "https://app.blocofy.com/mcp/__SITE_SLUG__",
-     "headers": { "Authorization": "Bearer ${BLOCOFY_API_TOKEN}" } } } }
-   ```
-
-   Devin and Windsurf: not confirmed. Their documentation does not say whether
-   a key can be read from an environment variable in this place, so the kit
-   ships no file for them. Do not write the key into a config file as a
-   workaround.
-
-   Only the Claude Code file has been used against Blocofy by the maintainers.
-   Codex and OpenCode were seen to accept their settings with a placeholder
-   key. No real connection has been made from any agent other than Claude
-   Code.
-
-6. **Install Playwright in the site folder.** The page checks need it.
-
-   ```bash
-   npm i playwright && npx playwright install chromium
-   ```
-
-7. **Load the keys and check them.** In a terminal in the site folder:
-
-   ```bash
-   set -a; . ./.env.local; set +a
-   curl -s https://app.blocofy.com/api/v1/ping -H "Authorization: Bearer $BLOCOFY_API_TOKEN"
-   ```
-
-   A working key answers with `"ok": true` and the name and address of the
-   site it belongs to. Confirm it is the site you mean.
-
-8. **Start your agent from that same terminal.** Desktop apps (the Claude
-   desktop app, Cursor, VS Code started from the Dock) do not inherit a
-   terminal's environment, and running `set -a` in an app's own terminal
-   pane does not reach the agent that is already running. Start the agent
-   from the terminal where you loaded the keys, or the blocofy MCP server
-   answers 401.
-
-   | Agent | Start command |
-   |---|---|
-   | Claude Code | `claude` |
-   | Codex CLI | `codex` |
-   | Gemini CLI | `gemini` |
-   | OpenCode | `opencode` |
-   | Any other | your agent's start command |
-
-   An agent started from an app icon or an editor does not see the keys, and
-   the Blocofy connection will fail to authenticate. If that happens, start it
-   from the terminal. Do not paste the key into a config file.
-
-   The first time, Claude Code asks you to approve the folder's `.mcp.json`.
-   Codex CLI and Copilot CLI use their file only in a folder you have trusted.
-   You can then check that `blocofy` is listed: type `/mcp` in Claude Code,
-   Codex CLI or Copilot CLI, or `/mcps` in OpenCode.
-
-   The skills run shell commands that need network access (the Blocofy API and
-   the site itself) and that read the `BLOCOFY_*` variables. An agent that
-   runs commands in a sandbox (Codex CLI does by default) must be allowed
-   network access for this folder, or it will ask you to approve those
-   commands.
-
-   **Warning: one terminal per site.** The keys live in the terminal's
-   environment. A terminal that you reuse for another site still holds the
-   first site's keys, and the agent would then work on the wrong site. To
-   switch sites, open a new terminal in the other site folder, load that
-   folder's `.env.local` (step 7) and start the agent there.
-
-9. **Say what you want**, for example "start a new Blocofy site for this
-   client". The kit checks the connection first and tells you what is missing.
-
-What the agent can and cannot do with these keys: it works on drafts and asks
-you before anything visitors can see changes. Going live with a theme is
-always your click in the Blocofy panel.
+The kit does not use API keys. Blocofy still has them for jobs with no person
+at a browser, such as a CI pipeline that pushes theme files. The site owner
+creates one in the panel under *Ayarlar → Bağlantılar ve anahtarlar*. Keep it in
+the CI system's secret store. Do not put it in a site folder and do not give it
+to an agent. The variables the CLI reads in CI are in the
+[CLI's documentation](https://www.npmjs.com/package/@blocofy/cli).
 
 ## Several people or several agents on one site
 
@@ -453,15 +336,14 @@ always your click in the Blocofy panel.
   connection file (documented by each agent), so `.mcp.json`,
   `.gemini/settings.json`, `.codex/config.toml` and the others can all be in
   the same site folder.
-- **Add an agent later** by running the script again with the other name:
-  `bash blocofy-agency-kit/setup.sh --site-folder /path/to/your-site --agent <other agent>`.
-  It adds the missing file and overwrites nothing. `CLAUDE.md` is created only
-  for `claude-code`, so a teammate on Claude Code runs it once with
-  `--agent claude-code` to get it.
+- **Add an agent later** by running the setup command again in the same folder
+  with the other name: `npx @blocofy/cli@latest agent setup . --site <site> --agent <other agent>`.
+  It adds that agent's connection file and leaves the others alone.
 - **`AGENTS.md` is shared.** Codex CLI, Copilot CLI, Cursor, OpenCode and Amp
-  read it by their documentation. Gemini CLI reads it because of the `context`
-  line in its connection file. Claude Code reads it through the one-line
-  `CLAUDE.md`.
+  read it by their documentation. Gemini CLI reads it when
+  `.gemini/settings.json` has `"context": {"fileName": ["AGENTS.md", "GEMINI.md"]}`;
+  the agent proposes the line if it is missing. Claude Code reads it through the
+  one-line `CLAUDE.md`, which the agent adds.
 - **`.blocofy-build/STATE.md` is the handover** between people and between
   agents. This is how the kit is built: the orchestrator skill reads it at the
   start of every session and continues from there.
@@ -470,9 +352,13 @@ The rest is the maintainers' advice, not something an agent or Blocofy
 enforces:
 
 - One writer at a time. Do not run two agents in the same site folder at once.
-- Create one API key and one CLI token per person in the Blocofy panel, so a
-  single person's keys can be revoked. Each person keeps their own
-  `.env.local`; it is never shared or committed.
+- Each person signs in with their own Blocofy account, on their own machine (the
+  site's owner, or a member of the partner agency's team on that site). A
+  theme work belongs to the person and the agent connection that started it, so
+  finish it before you hand the site over. If you cannot, the next person starts
+  a new work from the committed files. Pages live in the work, not in the
+  theme files: before a handover, have the agent save the page documents, the header
+  and footer sections and the theme settings in the folder and commit them.
 
 ## Language
 
@@ -496,16 +382,17 @@ Some agents show plugin skills with a prefix, for example
 
 ## Site folder layout
 
-You make the first files with `setup.sh --site-folder` or by hand. The agent
-creates the rest during a build.
+`blocofy agent setup` writes the first files. The agent creates the rest during
+a build.
 
 ```
 <site folder>/
-├── .env.local          # gitignored: three values you fill in, three fixed lines
+├── .blocofy/           # project.json: which site this folder belongs to;
+│                       # local.json: the current theme work, gitignored
 ├── AGENTS.md           # tells any agent what this folder is and the rules for it
 ├── CLAUDE.md           # only for Claude Code: one line, @AGENTS.md
 ├── .gitignore
-├── .mcp.json           # or your agent's connection file from step 5; never a literal key
+├── .mcp.json           # or your agent's connection file; holds only an address
 ├── .blocofy-build/     # STATE.md, brief.md, design-dna.json, content-model.json,
 │   │                   # media-registry.json, credits.md, NOTES.md
 │   ├── concept/        # home comp, direction board, coverage matrix
@@ -517,13 +404,15 @@ creates the rest during a build.
 ## For contributors
 
 - Skills never contain a literal site URL, token, brand name or client fact.
-- Secrets live in the site folder's `.env.local`; brand and voice live in the
-  server-side Site DNA; build artifacts live in `.blocofy-build/`; short-lived
-  tokens in `.blocofy-build/session/`.
+- No skill asks for a key: access is by browser sign-in, and
+  `scripts/keyless-lint.sh` fails when such a step comes back. Brand and voice
+  live in the server-side Site DNA, build artifacts in `.blocofy-build/`,
+  short-lived preview links in `.blocofy-build/session/`.
 - Site-specific lessons stay in the site folder's `.blocofy-build/NOTES.md`.
   Lessons that hold for every site get promoted into this repo by pull request
   (the orchestrator's Phase 7 retro asks).
-- Run `scripts/leak-lint.sh` before every push. Put your own client and site
+- Run `scripts/keyless-lint.sh`, `scripts/test-setup.sh` and
+  `scripts/leak-lint.sh` before every push. Put your own client and site
   names in `scripts/leak-lint.local` (one regex per line, gitignored) so they
   are checked without being published.
 - The version is in two files: `plugins/agency-kit/.claude-plugin/plugin.json`
@@ -532,10 +421,9 @@ creates the rest during a build.
   differ.
 - The Codex marketplace file is `.agents/plugins/marketplace.json`; the Claude
   Code one is `.claude-plugin/marketplace.json`.
-- Template files that start with a dot in a site folder (`.gitignore`,
-  `.env.local`) are stored without the dot in the site template, because the
-  universal installer does not copy dotfiles. `setup.sh` restores the names.
-- Recheck "Install the skills" and step 5 of "Connect a site" against each
+- The template's `gitignore` is stored without the dot, because the universal
+  installer does not copy dotfiles.
+- Recheck "Install the skills" and step 3 of "Connect a site" against each
   agent's documentation at every release, and update the date and the Status
   cells.
 

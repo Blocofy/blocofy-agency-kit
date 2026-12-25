@@ -1,7 +1,7 @@
 ---
 name: blocofy-qa
 description: Use when a change to a Blocofy site has to be verified in a rendered page or before asking for publish approval (TR - doğrula, kontrol et, yayına hazır mı, test et, önizleme; ASCII - dogrula, yayina hazir mi, onizleme), when a draft preview shows old or unexpected content, or when a Playwright check on a draft is flaky (smooth scroll, entrance animations, reduced motion).
-compatibility: Needs Node 22.20+ with Playwright and a browser installed in the site folder, a Blocofy site and its keys, network access; the blocofy MCP server or CLI. The optional legacy scan needs bash, Node 22.20+ and npx. Written for any Agent Skills client; tested in Claude Code.
+compatibility: Needs Node 22.20+ with Playwright and a browser installed in the site folder, a site folder connected with `blocofy agent setup`, network access; the blocofy MCP server or CLI. The optional legacy scan needs bash, Node 22.20+ and npx. Written for any Agent Skills client; tested in Claude Code.
 ---
 
 # Blocofy QA
@@ -11,7 +11,7 @@ page, a console count and a screenshot.
 
 ## Terms
 
-- **Site folder**: the one folder that holds this site's `.env.local`,
+- **Site folder**: the one folder connected to this site, with its
   `.blocofy-build/` and theme. Run every command from there; Playwright is
   installed there (`npm i playwright && npx playwright install chromium`)
   and the scripts resolve it from there.
@@ -43,16 +43,15 @@ Two ways to see a draft; pick by route type.
 - **Local view (`blocofy theme dev`, `http://127.0.0.1:<port>`)**: renders
   your local theme files with the draft's saved content, and you can move
   between pages, collection detail (dynamic template) pages included. It
-  never shows the live site. Forms are not submitted from it, and scripts'
+  never shows the live site. **It also writes your local files into the
+  work** (`blocofy-platform`, top flow, step 5). Forms are not submitted from it, and scripts'
   fetch/XHR calls to the live site or third parties are blocked there. It
   prints no shareable remote link. **Dynamic template routes are verified
   here**: no preview link exists for them.
 - **Per-page preview links** for static pages and for showing a page to
   someone else:
-  for a theme work `POST /api/v1/theme-work/<wk handle>/preview-links`, for a
-  draft theme outside a work
-  `POST /api/v1/themes/<theme handle>/preview-links {"page": "<page handle>"}`
-  (MCP `create_preview_link`). One link per route under test, ~24h, the `url` is
+  `create_preview_link` (MCP) with `instance: <work.theme>` and `page`. One
+  link per route under test, ~24h, the `url` is
   returned once — save it under `.blocofy-build/session/`.
 - A link shows the draft **only on its own page**; clicking through to another
   route shows live content. Sweep routes by opening each route's own link, not
@@ -67,8 +66,9 @@ Two ways to see a draft; pick by route type.
 - A link shows the theme **as saved when a link was last created**, not your
   latest push. After any `theme push` or theme-settings change (logo, colors,
   contact), create a new link before re-verifying, or you'll see the old
-  state and misdiagnose. Collection lists on a link show published entries only.
-- Revoke sweep links when done (`DELETE /api/v1/preview-links/{id}`).
+  state and misdiagnose. The person needs a new link too, before you ask for
+  approval again (`blocofy-platform`, step 9). Collection lists on a link show published entries only.
+- Revoke sweep links when done (`revoke_preview_link { id, confirm: true }`).
 
 ## Motion-aware testing rules
 

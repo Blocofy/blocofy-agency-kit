@@ -1,8 +1,8 @@
 # Pre-publish checklist (human gate)
 
 Run after the automated sweeps pass. The publish itself is a person's
-approval: request it through the theme-work flow (`blocofy-platform`) and give
-the user the approval link; never publish on your own.
+approval, through the theme-work flow (`blocofy-platform`, step 9); never
+publish on your own initiative.
 
 ## Automated inputs
 
@@ -10,9 +10,10 @@ the user the approval link; never publish on your own.
       every `warn` consciously accepted
 - [ ] `site_status` health `ok` (no empty live instance). `pages_split` before
       go-live is expected; after it, see platform `themes-instances.md`
-- [ ] `python3 <platform-skill-dir>/scripts/work-pages.py <work theme>` exits 0:
-      every page of the work is published, none has unpublished changes (a
-      draft page goes live empty)
+- [ ] Page check done (`blocofy-platform`, top flow, step 7): every page of the
+      work is published and none has unpublished changes, except the pages
+      listed for the person as closing (a draft page goes live empty)
+- [ ] The preview link was created after the last file and page change
 - [ ] Page sweep: all routes 200, 0 console errors, 0 unknown sections,
       each URL's own expected text found (`<url>::<text>` or `--expect-file`;
       text from that page's document, never header/footer), content check
