@@ -70,6 +70,30 @@ Two ways to see a draft; pick by route type.
   approval again (`blocofy-platform`, step 9). Collection lists on a link show published entries only.
 - Revoke sweep links when done (`revoke_preview_link { id, confirm: true }`).
 
+## The live site, also behind a site password
+
+After a publish, look at what visitors get: `get_live_site_link` (MCP), with an
+optional `path`. It needs read permission only and asks no one.
+
+- **Public site**: it returns the page's normal URL.
+- **Password-protected site**: it returns a link that opens the live pages for
+  15 minutes (`expires_at`), read-only. Never ask the person for the site
+  password. Forms and on-site search are refused (403) through it; that is not
+  a bug of the site.
+- The first open turns the link into a cookie. Give `verify-page.mjs` the link
+  as its **first** URL and the other routes as normal URLs on the same host:
+  one run shares one browser session. A new run starts from the link again,
+  from a new one after 15 minutes. The password page instead
+  of the site means the link expired or the cookie was not kept.
+- **Site in maintenance**: the link opens the pages on the site's own Blocofy
+  URL; its custom domain keeps showing the maintenance page.
+- It never shows a draft; drafts are the section above.
+- Anyone who has the link can open the site until it expires, and it cannot be
+  revoked: keep it under `.blocofy-build/session/`, never in a report.
+- `live_site_unavailable`: the site is suspended or closing. Tell the person,
+  do not retry. The tool is missing: the agent connected before it existed;
+  start a new session or reconnect the MCP server.
+
 ## Motion-aware testing rules
 
 - With Lenis active, `window.scrollTo` fights the smooth-scroll loop and
