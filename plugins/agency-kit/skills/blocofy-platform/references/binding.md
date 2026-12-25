@@ -28,7 +28,8 @@ Only settings declared `"bindable": true` in the section schema accept binds.
 setting points at it with `"dependsOn": "collectionKey"`. The platform loads a
 collection's entries for a section only through that id. Under any other id
 (`collection`, `itemsKey`, …) the list is empty, with no error in the push,
-the preview or the console.
+the preview or the console. It can still look right on a page where another
+section loads the same collection, so check the id, not only the preview.
 
 A section that needs a second collection names it literally, as in
 `entries['categories']` below; the key is then fixed in the theme.
