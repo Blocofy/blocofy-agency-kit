@@ -147,6 +147,7 @@ Channels: **MCP** (tools of the server registered as `blocofy`; see Terms) and
 | Local images, video, PDF | CLI | `blocofy media upload <file…>`. **The file is public at once.** → `references/media.md` | 2026-12-24 |
 | Image already on the web, or attached to the chat | MCP | `upload_media`, with `alt` | 2026-12 |
 | Draft preview link | MCP | `create_preview_link`: `instance`, `page` or `kind: "browse"`, `ttl_seconds` → §3 | 2026-12 |
+| Look at the live site, also behind a site password | MCP | `get_live_site_link`, optional `path`; read permission is enough, 15 minutes, no drafts → `blocofy-qa`, "The live site" | 2026-12-25 |
 | Page **document** create/update | MCP | `create_page` / `update_page` with `document` as an object. Send `document` on its own, SEO and other fields in a second call → `references/pages-documents.md` | 2026-12-24 (`update_page`) |
 | Page publish / unpublish | MCP | `publish_page {id, confirm: true}`; `update_page {id, status: "draft"}`. In the live theme both are live writes → `references/live-writes.md`. No tool deletes a page: the person does it in the panel | 2026-12-24 |
 | Chrome (header/footer) | MCP | `add_chrome_section`, `update_chrome_section`, `remove_chrome_section`. `position: 0` in the add call puts a section first; without it the section goes to the end. **Every block needs a stable `id`.** → `references/themes-instances.md` | 2026-12-24 |

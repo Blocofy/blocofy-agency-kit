@@ -52,6 +52,7 @@ publish on your own initiative.
 
 - [ ] Smoke: `verify-page.mjs` on **every** route of content-model.json `pages`
       plus one entry per routed collection, each with its own expected text,
-      on the live domain (a password-protected or maintenance site fails the
-      content check: lift it first or sweep a preview)
+      on the live site. Password-protected or in maintenance: start the run
+      with the link from `get_live_site_link` and stay on its host (SKILL.md,
+      "The live site")
 - [ ] Retro: generalizable lessons promoted from `.blocofy-build/NOTES.md` to the kit repo (PR)
