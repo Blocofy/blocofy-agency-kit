@@ -1,15 +1,3 @@
-/* FONTS PLACEHOLDER (css-tokens.md § Fonts): self-hosted woff2 only.
-   One @font-face per weight and style the design DNA lists; the URL is the CDN
-   URL the media upload returned. No third-party font host. */
-@font-face {
-  font-family: "REPLACE_DISPLAY"; src: url("REPLACE_DISPLAY_WOFF2_URL") format("woff2");
-  font-weight: REPLACE_DISPLAY_WEIGHT; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "REPLACE_BODY"; src: url("REPLACE_BODY_WOFF2_URL") format("woff2");
-  font-weight: REPLACE_BODY_WEIGHT; font-style: normal; font-display: swap;
-}
-
 /* THEME TOKENS: the only place brand values live (css-tokens.md).
    Replace every REPLACE_* from design-dna.json; rename the xy- prefix. */
 :root {
@@ -23,6 +11,7 @@
   --xy-on-accent: REPLACE_ON_ACCENT; /* AA against accent — a DNA decision */
   --xy-dark: REPLACE_DARK;
   --xy-dark-ink: REPLACE_DARK_INK;
+  /* family names exactly as font_face prints them (layout/theme.liquid) or as in your own @font-face */
   --xy-font-display: "REPLACE_DISPLAY", sans-serif;
   --xy-font-body: "REPLACE_BODY", sans-serif;
   --xy-r-card: REPLACE_RADIUS_CARD;

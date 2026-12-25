@@ -46,7 +46,9 @@ ajanınız için. Node 22.20 veya üstü gerekir.
 1. **Skill'leri ve CLI'yi kurun** (bilgisayar başına bir kez). Claude Code'da:
    `claude plugin marketplace add Blocofy/blocofy-agency-kit`, ardından
    `claude plugin install agency-kit@blocofy`. Diğer ajanlarda:
-   `npx skills add Blocofy/blocofy-agency-kit --skill '*' -g`. CLI için: `npm i -g @blocofy/cli`.
+   `npx skills add Blocofy/blocofy-agency-kit --skill '*' -g`. CLI için:
+   `npm i -g @blocofy/cli@latest`. CLI daha önce kurulduysa da çalıştırın: 2. adım son sürümü geçici
+   indirir, ajan ise bilgisayarınızdaki sürümü kullanır ve 0.19'dan eskisiyle çalışmaz.
 2. **Klasörü siteye bağlayın.** Kendi terminalinizde:
    `npx @blocofy/cli@latest agent setup ./sitem --site <site> --agent <ajanınız>`. `<site>`, sitenizin
    `.myblocofy.com` ile biten URL'sinin ilk parçasıdır. Komut tarayıcıyı açar, onayınızı alır ve
@@ -68,7 +70,7 @@ aşağıda ve İngilizce: [Install the skills](#install-the-skills), [Connect a 
 | An agent that loads Agent Skills and can connect to an MCP server | it reads the skills and does the work | see the table in the next section |
 | A Blocofy site you can sign in to | the kit builds on it. The browser sign-in is open to the site's owner and to a partner agency's team on that site; other team members cannot approve it | https://blocofy.com |
 | Node 22.20 or newer | the universal installer needs it, and it also covers the Blocofy CLI and the QA scripts | https://nodejs.org |
-| The Blocofy CLI, 0.19 or newer | connects the folder, sends theme files and images | `npm i -g @blocofy/cli` |
+| The Blocofy CLI, 0.19 or newer | connects the folder, sends theme files and images | `npm i -g @blocofy/cli@latest` |
 | `curl`, `bash` | the helper scripts | preinstalled or from your package manager (`brew`, `apt`, `winget`). On Windows use Git Bash or WSL: the commands in this file are bash |
 | Playwright with a browser | page checks and reference recon | installed in the site folder; the agent asks when it needs it, or run `npm i playwright && npx playwright install chromium` there |
 | The GSAP skills (optional, recommended) | motion guidance the theme skill refers to | installed in the next section |
@@ -225,7 +227,10 @@ for the CLI and once for the agent. Blocofy's own guide is in the panel under
 **Başlarken** (Getting started) and at https://docs.blocofy.com (in Turkish).
 
 1. **Install the skills and the CLI** (once per machine): the section above,
-   and `npm i -g @blocofy/cli`.
+   and `npm i -g @blocofy/cli@latest`. Run it even if you installed the CLI
+   before: step 2 downloads the newest version just for that command, while the
+   agent uses the one installed on your machine and stops if it is older
+   than 0.19.
 
 2. **Connect the folder.** Run this in your own terminal. The folder may be new
    or one you already have:
@@ -304,7 +309,7 @@ Version 0.6 used an API key and a CLI token in `.env.local`. Your theme and
 build files stay as they are.
 
 1. Update the skills (`claude plugin update agency-kit@blocofy`, or
-   `npx skills update -g`) and the CLI (`npm i -g @blocofy/cli`).
+   `npx skills update -g`) and the CLI (`npm i -g @blocofy/cli@latest`).
 2. Open a **new terminal** and do not load `.env.local` in it. The old
    variables conflict with the folder's site and the CLI refuses to run.
 3. In your agent's connection file, delete the old `blocofy` entry. It carries

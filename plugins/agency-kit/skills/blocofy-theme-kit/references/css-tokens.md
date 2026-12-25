@@ -11,7 +11,7 @@ Map from the design DNA contract (v2 field names, exactly as in
 | `color.accent.on_accent` | `--xy-on-accent` | text on accent, AA; contrast is a DNA-level decision, not per-component improvisation |
 | `color.neutrals.{bg,surface,line,muted,ink}` | `--xy-bg`, `--xy-surface`, `--xy-line`, `--xy-mut`, `--xy-ink` | named by role, not by shade |
 | `color.dark.{bg,ink}` | `--xy-dark`, `--xy-dark-ink` | avoid pure #000 unless `color.notes` says so |
-| `typography.display` | `--xy-font-display` | `family` + `weights` decide the `@font-face` rules (§ Fonts) |
+| `typography.display` | `--xy-font-display` | `family` + `weights` decide how the face is loaded (§ Fonts) |
 | `typography.body` | `--xy-font-body` | same |
 | `typography.mono_or_accent_face` | `--xy-font-mono` | add the token only when the DNA names a face; apply it as `usage` says |
 | `shape.radius_card` | `--xy-r-card` | |
@@ -31,9 +31,34 @@ Rules:
 
 ## Fonts
 
-Self-hosted woff2 is the default. No `<link>` or `@import` to Google Fonts or
-any other font host: it sends every visitor's IP address to a third party
-before consent.
+Fonts load from the site's own address. No `<link>` or `@import` to Google
+Fonts or any other font host: it sends every visitor's IP address to a third
+party before consent.
+
+**The platform has the face: use `font_face`.** In the layout head, one line
+per family, inside the `<style>` that holds the token block:
+
+```liquid
+{{ 'archivo' | font_face }}
+```
+
+It prints the `@font-face` rules; the files come from the site itself
+(`/_blocofy/gfonts/`). There is nothing to upload or preload. Then name the
+family in the token: `--xy-font-display: 'Archivo', sans-serif`.
+
+- Keys: `inter`, `manrope`, `geist`, `roboto`, `open-sans`, `lato`,
+  `montserrat`, `poppins`, `work-sans`, `nunito`, `dm-sans`,
+  `plus-jakarta-sans`, `figtree`, `sora`, `outfit`, `rubik`, `ibm-plex-sans`,
+  `playfair`, `lora`, `newsreader`, `source-serif`, `eb-garamond`,
+  `cormorant`, `bitter`, `spectral`, `merriweather`, `pt-serif`, `oswald`,
+  `archivo`, `fraunces`, `space-grotesk`, `jetbrains-mono`, `ibm-plex-mono`.
+- An unknown key prints nothing and gives no error. Check the preview's HTML
+  for the `@font-face` rule and take the exact `font-family` name from it.
+- Weights 400 to 700, upright only (`lato` and `pt-serif`: 400 and 700).
+  Turkish letters are included.
+
+**The DNA needs another face, an italic, or a weight outside that range:
+upload woff2.**
 
 - Upload each woff2 file to the site's media library (upload recipe: platform
   `references/media.md`; state the type, `type=font/woff2`) and use the returned CDN URL in an
@@ -44,7 +69,8 @@ before consent.
   falls back to another face in the middle of a word.
 - In the layout head, `preload` only the one or two faces used above the
   fold: `<link rel="preload" as="font" type="font/woff2" href="…" crossorigin>`.
-- Set the site's appearance fonts (`font_heading`, `font_body`) to `theme`.
-  With that value the platform writes no font variable and loads nothing from
-  Google Fonts; a `system-*` key also loads nothing; any other key makes the
-  platform load that face from Google Fonts.
+
+**Either way**, set the site's appearance fonts (`font_heading`, `font_body`)
+to `theme`: the platform then writes no font variable and loads no face of its
+own. A `system-*` key loads nothing; any other key adds that face's rules and
+files, also from the site's own address.

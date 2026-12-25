@@ -14,18 +14,18 @@
   <meta property="og:image" content="{{ og_image | image_url: 'width=1200&height=630&fit=cover&format=jpg' }}">
   <meta name="twitter:card" content="summary_large_image">
   {% endif %}
-  <!-- FONTS PLACEHOLDER (css-tokens.md § Fonts): self-hosted woff2 only, no third-party font host.
-       Preload only the one or two faces used above the fold; the @font-face rules are in asset/theme.css.
-       Replace the URL with the CDN URL the media upload returned, or delete the tag. -->
-  <link rel="preload" as="font" type="font/woff2" href="REPLACE_DISPLAY_WOFF2_URL" crossorigin>
   {% comment %} SMOOTH SCROLL: only when design-dna motion.smooth_scroll is true, move this tag out of the comment.
   CDN rule: exact version + integrity + crossorigin on every tag (motion-adapter.md § CDN integrity).
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.25/dist/lenis.css" integrity="sha384-gvLq/iOMNnPchdosgVym5huSVkKipHCQaqSw2Eg0V52Mzmlf169ZOsXcNc2cNu8x" crossorigin="anonymous">
   {% endcomment %}
+  {% comment %} FONTS (css-tokens.md § Fonts): one font_face line per family the platform has; an unknown key prints
+  nothing. Another face: delete its line, upload woff2 and put the @font-face rule in asset/theme.css. {% endcomment %}
   <style>
 :root{ {{ theme_css }} }
-{% render 'asset/theme.css' %}
+{{ 'REPLACE_DISPLAY_FONT_KEY' | font_face }}
+{{ 'REPLACE_BODY_FONT_KEY' | font_face }}
   </style>
+  {{ 'theme.css' | asset_stylesheet_tag }}
   <script>
   /* Hidden start states apply only under .xy-motion. No JS or reduced motion: the class is never
      added. If app.js has not signalled within 2.5 s (a CDN script hangs), the class is removed and
@@ -60,8 +60,6 @@
   {% comment %} SMOOTH SCROLL: only when design-dna motion.smooth_scroll is true, move this tag out of the comment.
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.25/dist/lenis.min.js" integrity="sha384-ClD7pCgIUz5M81HT8aZmMxCsWmfsycmBiwL5gy1pUbdWHvICIbea22N9sTtAFotA" crossorigin="anonymous"></script>
   {% endcomment %}
-  <script>
-{% render 'asset/app.js' %}
-  </script>
+  {{ 'app.js' | asset_script_tag }}
 </body>
 </html>

@@ -20,13 +20,13 @@ setup_hint="ask the person to run in their own terminal: npx @blocofy/cli@latest
 
 # 1. The CLI (0.19.0 is the first version with agent setup and media upload)
 if ! command -v blocofy >/dev/null; then
-  bad "blocofy CLI not on PATH: npm i -g @blocofy/cli"
+  bad "blocofy CLI not on PATH: npm i -g @blocofy/cli@latest"
 else
   v=$(blocofy --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
   if [ -n "$v" ] && [ "$(printf '0.19.0\n%s\n' "$v" | sort -t. -k1,1n -k2,2n -k3,3n | head -1)" = "0.19.0" ]; then
     say "✓ blocofy CLI $v"
   else
-    bad "blocofy CLI ${v:-?} is too old, 0.19.0 or newer is needed: npm i -g @blocofy/cli"
+    bad "blocofy CLI ${v:-?} is too old, 0.19.0 or newer is needed (agent setup through npx does not update it): npm i -g @blocofy/cli@latest"
   fi
 fi
 

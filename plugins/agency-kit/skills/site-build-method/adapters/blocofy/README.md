@@ -26,7 +26,7 @@ Tarihli hata geçmişi `known-issues.md`'de.
 | İkincil koleksiyon (kategori vb.) | Koleksiyon (ilişki hedefi) + statik sayfalar | İki koleksiyon aynı `[slug]` desenini paylaşamaz; ilk eşleşen kazanır |
 | UI sözlüğü `ui-*.json` | `config/settings_schema.json` + ayar değerleri | Script ile üretilir; panelden düzenlenebilir |
 | Form (`data-endpoint`) | `/api/forms/<key>/submit` + form tanımı | Aynı JS; honeypot alanı platform adıyla |
-| `src/css`, `src/js` | `asset/theme.css`, `asset/*.js` | Proje scripti üretir: `/assets` URL'leri CDN'e, küçültme, `{{ }}` koruması; elle düzenlenmez |
+| `src/css`, `src/js` | `asset/theme.css`, `asset/*.js` | Proje scripti üretir: `/assets` URL'leri CDN'e, küçültme; elle düzenlenmez. Düz CSS/JS'tir: `asset_stylesheet_tag` / `asset_script_tag` ile yüklenir, içindeki Liquid (`{{ }}`, `{% raw %}`) çalışmaz |
 | `assets/img`, video | Medya kütüphanesi (CDN) | `.blocofy-build/media-registry.json`: anahtar → `media_id` |
 
 Kategori benzeri ikincil koleksiyonlar için editör alanı eklerken (ör. kısa ad) şema
@@ -45,7 +45,7 @@ gerektiğini söyler.
 
 | Adım (proje scripti) | Yapması gereken |
 |---|---|
-| Tema build | `src/css` + `src/js` → `asset/`: `/assets` URL'lerini CDN'e çevirir, küçültür, Liquid kalıntısını korur |
+| Tema build | `src/css` + `src/js` → `asset/`: `/assets` URL'lerini CDN'e çevirir, küçültür; çıktıda Liquid bırakmaz, Liquid gerektiren değer layout'a yazılır |
 | UI ayarları | `ui-*.json` → `config/settings_schema.json` + ayar değerleri |
 | Tema kontrolü | Ayar referansları mevcut, JSON geçerli, section'da `locale` dallanması yok |
 | Tema yazımı | Yalnız tema çalışmasına yazar (`blocofy theme push <dizin> --draft --work <wk_…>`, `blocofy-platform`); geçici hatada (5xx, `body_hash_mismatch`) en çok 2–3 kez yeniden dener |

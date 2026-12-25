@@ -29,7 +29,7 @@ decides how much of it a theme uses:
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" integrity="sha384-P8VzCVnT9NBUkMrpcIZrJbA7EBjJvh/fJS6PmP+4nLIM284DtsImIv8D0fFjIkeh" crossorigin="anonymous"></script>
 <!-- only when motion.smooth_scroll is true: -->
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.25/dist/lenis.min.js" integrity="sha384-ClD7pCgIUz5M81HT8aZmMxCsWmfsycmBiwL5gy1pUbdWHvICIbea22N9sTtAFotA" crossorigin="anonymous"></script>
-<script>{% render 'asset/app.js' %}</script>
+{{ 'app.js' | asset_script_tag }}
 ```
 
 With Lenis, also `lenis.css` in the head (same rule; the skeleton carries its hash).
@@ -47,7 +47,7 @@ curl -s https://cdn.jsdelivr.net/npm/<pkg>@<version>/<path> | openssl dgst -sha3
 
 — and writing it as `integrity="sha384-<output>"`. Never use a version range
 or `@latest`: the file changes, the hash stops matching and the browser
-blocks the script. Fonts need no exception: they are self-hosted
+blocks the script. Fonts need no exception: they come from the site's own address
 (css-tokens.md § Fonts), so no font tag points at a third party.
 
 ## Hidden-state failsafe
